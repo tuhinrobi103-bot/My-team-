@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ওনার ও অ্যাডমিন প্যানেল</title>
+<style>
+  :root {
+    --bg: #14110f; --panel: #1e1a17; --line: #3a322c;
+    --text: #f1ebe4; --muted: #a39a90; --fire: #ff6a1a;
+    --owner: #f5b041; --ok: #4cc38a; --err: #ff5c5c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 2rem; margin-bottom: 4px; }
+  h2 { font-size: 1.3rem; margin: 32px 0 14px; }
+  .sub { color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 2px 10px; border-radius: 4px;
+    font-size: .8rem; font-weight: 700; margin-left: 8px; vertical-align: middle;
+  }
+  .badge.owner { background: var(--owner); color: #1a0e05; }
+  .badge.admin { background: var(--fire); color: #1a0e05; }
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 6px; }
+  form { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; }
+  input, textarea, select {
+    background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    padding: 10px 12px; font: inherit; border-radius: 4px;
+  }
+  input:focus, textarea:focus, select:focus, button:focus-visible { outline: 2px solid var(--fire); outline-offset: 1px; }
+  button {
+    background: var(--fire); color: #1a0e05; border: 0; padding: 10px 16px;
+    font: inherit; font-weight: 700; cursor: pointer; border-radius: 4px;
+  }
+  button.owner-btn { background: var(--owner); }
+  button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+  button.danger { background: transparent; color: var(--err); border: 1px solid var(--err); padding: 4px 10px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .msg { min-height: 1.4em; }
+  .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
+  .perm-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .perm-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--bg); border: 1px solid var(--line); padding: 12px; border-radius: 4px; cursor: pointer;
+  }
+  .perm-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--owner); }
+  .update-item {
+    border-left: 4px solid var(--fire); background: var(--panel);
+    padding: 12px 14px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; gap: 12px;
+  }
+  .update-item p { white-space: pre-wrap; color: var(--muted); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); font-size: .92rem; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- লগইন ফেইজ -->
+  <section id="login" class="panel" style="max-width:420px;margin:10vh auto 0;">
+    <h1>কন্ট্রোল প্যানেল লগইন</h1>
+    <p class="sub" style="margin-bottom:16px;">ওনার বা অ্যাডমিন হিসেবে লগইন করুন。</p>
+    <form id="loginForm">
+      <label>ভূমিকা (Role)
+        <select id="roleSelect">
+          <option value="owner">ওনার (Owner)</option>
+          <option value="admin">অ্যাডমিন (Admin)</option>
+        </select>
+      </label>
+      <label>পাসওয়ার্ড
+        <input type="password" id="pw" required autocomplete="current-password">
+      </label>
+      <button type="submit">লগইন করুন</button>
+      <p class="msg err" id="loginMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- ড্যাশবোর্ড (ওনার ও অ্যাডমিন উভয়ের জন্য) -->
+  <section id="dash" class="hidden">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <h1 id="dashTitle">ড্যাশবোর্ড <span id="roleBadge" class="badge"></span></h1>
+        <p class="sub" id="dashSub"></p>
+      </div>
+      <button class="ghost" id="logout">লগআউট</button>
+    </div>
+
+    <!-- শুধু ওনার সেকশন: অ্যাডমিন পারমিশন কন্ট্রোল -->
+    <div id="ownerControls" class="hidden">
+      <h2>ওনার কন্ট্রোল: অ্যাডমিনকে অনুমতি দিন</h2>
+      <div class="panel">
+        <p class="sub" style="margin-bottom:14px;">অ্যাডমিন প্যানেলে কোন কোন ফিচার চালু থাকবে তা এখান থেকে নিয়ন্ত্রণ করুন:</p>
+        <div class="perm-grid">
+          <label class="perm-item"><input type="checkbox" id="perm_postUpdate"> আপডেট পোস্ট করা</label>
+          <label class="perm-item"><input type="checkbox" id="perm_deleteUpdate"> আপডেট মুছে ফেলা</label>
+          <label class="perm-item"><input type="checkbox" id="perm_viewMembers"> টিম সদস্য তালিকা দেখা</label>
+          <label class="perm-item"><input type="checkbox" id="perm_removeMember"> সদস্য বাদ দেওয়া</label>
+          <label class="perm-item"><input type="checkbox" id="perm_exportCsv"> CSV ডাউনলোড করা</label>
+        </div>
+        <div class="row" style="margin-top:16px;">
+          <button type="button" class="owner-btn" id="savePerms">পারমিশন সেভ করুন</button>
+          <span class="msg" id="permMsg"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- আপডেট পোস্ট সেকশন -->
+    <div id="sec_postUpdate">
+      <h2>নতুন আপডেট পোস্ট করুন</h2>
+      <div class="panel">
+        <form id="updateForm">
+          <label>শিরোনাম
+            <input id="uTitle" required>
+          </label>
+          <label>বিস্তারিত
+            <textarea id="uBody" rows="4" required></textarea>
+          </label>
+          <div class="row">
+            <button type="submit">আপডেট পোস্ট করুন</button>
+            <span class="msg" id="uMsg" role="status"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- পোস্ট করা আপডেট তালিকা -->
+    <div id="sec_listUpdates">
+      <h2>পোস্ট করা আপডেট</h2>
+      <div id="updateList"></div>
+    </div>
+
+    <!-- টিম সদস্য তালিকা -->
+    <div id="sec_viewMembers">
+      <h2>টিম সদস্য <span class="sub" id="memberCount"></span></h2>
+      <div class="row" style="margin-bottom:12px;">
+        <button class="ghost" id="exportCsv">CSV ডাউনলোড</button>
+      </div>
+      <div class="panel table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>নাম</th><th>ফ্রি ফায়ার আইডি</th><th>ইন-গেম নেম</th>
+              <th>ফোন</th><th>ইমেইল</th><th>ঠিকানা</th><th>রোল</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="memberRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <p class="sub hidden" id="noPermMsg" style="margin-top:32px; text-align:center;">
+      ওনার এখনো আপনাকে কোনো ফিচারের অনুমতি দেননি।
+    </p>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDskk0gK4ueqH8cP3EmfIWotQvbvOqemHg",
+    authDomain: "my-team-c6421.firebaseapp.com",
+    databaseURL: "https://my-team-c6421-default-rtdb.firebaseio.com",
+    projectId: "my-team-c6421",
+    storageBucket: "my-team-c6421.firebasestorage.app",
+    messagingSenderId: "154855617075",
+    appId: "1:154855617075:web:8aa14b0dc0d116b9cae946",
+    measurementId: "G-ZCWVTW0M2L"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const OWNER_PASSWORD = "owner123";
+  const ADMIN_PASSWORD = "admin123";
+
+  const $ = (id) => document.getElementById(id);
+
+  let currentRole = sessionStorage.getItem("ff_role") || "";
+  let permissions = {
+    postUpdate: true,
+    deleteUpdate: false,
+    viewMembers: true,
+    removeMember: false,
+    exportCsv: false
+  };
+  let updatesCache = [];
+  let membersCache = [];
+
+  function applyRoleAndPermissions() {
+    if (!currentRole) return;
+    $("login").classList.add("hidden");
+    $("dash").classList.remove("hidden");
+
+    const isOwner = currentRole === "owner";
+    $("roleBadge").textContent = isOwner ? "OWNER" : "ADMIN";
+    $("roleBadge").className = "badge " + (isOwner ? "owner" : "admin");
+    $("dashSub").textContent = isOwner
+      ? "আপনি ওনার। সম্পূর্ণ নিয়ন্ত্রণ ও অ্যাডমিন পারমিশন আপনার হাতে।"
+      : "আপনি অ্যাডমিন। ওনারের দেওয়া অনুমতি অনুযায়ী কাজ করতে পারবেন।";
+
+    $("ownerControls").classList.toggle("hidden", !isOwner);
+
+    const canPost = isOwner || permissions.postUpdate;
+    const canViewMembers = isOwner || permissions.viewMembers;
+    const canExport = isOwner || permissions.exportCsv;
+
+    $("sec_postUpdate").classList.toggle("hidden", !canPost);
+    $("sec_viewMembers").classList.toggle("hidden", !canViewMembers);
+    $("exportCsv").classList.toggle("hidden", !canExport);
+
+    const anyAllowed = isOwner || canPost || permissions.deleteUpdate || canViewMembers;
+    $("noPermMsg").classList.toggle("hidden", anyAllowed);
+
+    renderUpdates();
+    renderMembers();
+  }
+
+  onValue(ref(db, "admin_permissions"), (snap) => {
+    if (snap.exists()) {
+      permissions = { ...permissions, ...snap.val() };
+    }
+    $("perm_postUpdate").checked = !!permissions.postUpdate;
+    $("perm_deleteUpdate").checked = !!permissions.deleteUpdate;
+    $("perm_viewMembers").checked = !!permissions.viewMembers;
+    $("perm_removeMember").checked = !!permissions.removeMember;
+    $("perm_exportCsv").checked = !!permissions.exportCsv;
+    applyRoleAndPermissions();
+  });
+
+  onValue(ref(db, "updates"), (snap) => {
+    const val = snap.val() || {};
+    updatesCache = Object.entries(val).map(([key, item]) => ({ key, ...item }));
+    updatesCache.sort((a, b) => (b.id || 0) - (a.id || 0));
+    renderUpdates();
+  });
+
+  onValue(ref(db, "members"), (snap) => {
+    const val = snap.val() || {};
+    membersCache = Object.entries(val).map(([key, item]) => ({ key, ...item }));
+    renderMembers();
+  });
+
+  if (currentRole) applyRoleAndPermissions();
+
+  $("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const role = $("roleSelect").value;
+    const pw = $("pw").value;
+
+    if (role === "owner" && pw === OWNER_PASSWORD) {
+      currentRole = "owner";
+      sessionStorage.setItem("ff_role", "owner");
+      applyRoleAndPermissions();
+    } else if (role === "admin" && pw === ADMIN_PASSWORD) {
+      currentRole = "admin";
+      sessionStorage.setItem("ff_role", "admin");
+      applyRoleAndPermissions();
+    } else {
+      $("loginMsg").textContent = "ভূমিকা বা পাসওয়ার্ড ভুল হয়েছে।";
+    }
+  });
+
+  $("logout").addEventListener("click", () => {
+    sessionStorage.removeItem("ff_role");
+    location.reload();
+  });
+
+  $("savePerms").addEventListener("click", async () => {
+    if (currentRole !== "owner") return;
+    const newPerms = {
+      postUpdate: $("perm_postUpdate").checked,
+      deleteUpdate: $("perm_deleteUpdate").checked,
+      viewMembers: $("perm_viewMembers").checked,
+      removeMember: $("perm_removeMember").checked,
+      exportCsv: $("perm_exportCsv").checked
+    };
+    await set(ref(db, "admin_permissions"), newPerms);
+    $("permMsg").textContent = "পারমিশন আপডেট হয়েছে!";
+    $("permMsg").className = "msg ok";
+    setTimeout(() => ($("permMsg").textContent = ""), 3000);
+  });
+
+  $("updateForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (currentRole !== "owner" && !permissions.postUpdate) return;
+    await push(ref(db, "updates"), {
+      id: Date.now(),
+      title: $("uTitle").value.trim(),
+      body: $("uBody").value.trim(),
+      by: currentRole,
+      date: new Date().toISOString()
+    });
+    e.target.reset();
+    $("uMsg").textContent = "আপডেট পোস্ট হয়েছে।";
+    $("uMsg").className = "msg ok";
+    setTimeout(() => ($("uMsg").textContent = ""), 3000);
+  });
+
+  function renderUpdates() {
+    const box = $("updateList");
+    box.innerHTML = "";
+    if (!updatesCache.length) {
+      box.innerHTML = '<p class="sub">এখনো কোনো আপডেট নেই።</p>';
+      return;
+    }
+    const canDelete = currentRole === "owner" || permissions.deleteUpdate;
+    for (const u of updatesCache) {
+      const el = document.createElement("div");
+      el.className = "update-item";
+      const left = document.createElement("div");
+      const h = document.createElement("strong"); h.textContent = u.title;
+      const p = document.createElement("p"); p.textContent = u.body;
+      left.append(h, p);
+      el.appendChild(left);
+
+      if (canDelete) {
+        const del = document.createElement("button");
+        del.className = "danger"; del.textContent = "মুছুন";
+        del.onclick = async () => {
+          if (!confirm("এই আপডেটটি মুছে ফেলবেন?")) return;
+          await remove(ref(db, "updates/" + u.key));
+        };
+        el.appendChild(del);
+      }
+      box.appendChild(el);
+    }
+  }
+
+  function renderMembers() {
+    const body = $("memberRows");
+    body.innerHTML = "";
+    $("memberCount").textContent = "(" + membersCache.length + " জন)";
+    if (!membersCache.length) {
+      body.innerHTML = '<tr><td colspan="8" class="sub">এখনো কেউ জয়েন করেনি።</td></tr>';
+      return;
+    }
+    const canRemove = currentRole === "owner" || permissions.removeMember;
+    for (const m of membersCache) {
+      const tr = document.createElement("tr");
+      [m.fullName, m.uid, m.ign, m.phone, m.email, m.address, m.role].forEach((v) => {
+        const td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td);
+      });
+      const td = document.createElement("td");
+      if (canRemove) {
+        const del = document.createElement("button");
+        del.className = "danger"; del.textContent = "বাদ দিন";
+        del.onclick = async () => {
+          if (!confirm(m.ign + " কে টিম থেকে বাদ দেবেন?")) return;
+          await remove(ref(db, "members/" + m.key));
+        };
+        td.appendChild(del);
+      }
+      tr.appendChild(td);
+      body.appendChild(tr);
+    }
+  }
+
+  $("exportCsv").addEventListener("click", () => {
+    if (currentRole !== "owner" && !permissions.exportCsv) return;
+    const rows = [["নাম","UID","ইন-গেম নেম","ফোন","ইমেইল","ঠিকানা","রোল"]];
+    membersCache.forEach((m) => rows.push([m.fullName, m.uid, m.ign, m.phone, m.email, m.address, m.role]));
+    const csv = "\ufeff" + rows.map((r) => r.map((c) => '"' + String(c || "").replace(/"/g, '""') + '"').join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "team-members.csv";
+    a.click();
+  });
+</script>
+</body>
+</html>
