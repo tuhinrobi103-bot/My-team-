@@ -3,182 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ফ্রি ফায়ার টিম ম্যানেজমেন্ট</title>
+<title>ওনার ও অ্যাডমিন প্যানেল</title>
 <style>
-  :root { --bg:#14110f; --panel:#1e1a17; --line:#3a322c; --text:#f1ebe4; --muted:#a39a90; --fire:#ff6a1a; --ok:#4cc38a; --err:#ff5c5c; }
+  :root { --bg:#14110f; --panel:#1e1a17; --line:#3a322c; --text:#f1ebe4; --muted:#a39a90; --fire:#ff6a1a; --owner:#f5b041; --ok:#4cc38a; --err:#ff5c5c; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:var(--bg); color:var(--text); font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif; line-height:1.6; }
-  .wrap { max-width:960px; margin:0 auto; padding:28px 16px 64px; display:grid; gap:22px; }
-  h1 { font-size:1.9rem; } h2 { font-size:1.35rem; margin-bottom:14px; }
-  .sub { color:var(--muted); font-size:.93rem; }
-  .panel { background:var(--panel); border:1px solid var(--line); padding:20px; border-radius:8px; }
-  form { display:grid; gap:12px; }
-  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  @media (max-width:560px){ .g2 { grid-template-columns:1fr; } }
-  label { display:grid; gap:6px; font-size:.93rem; }
-  input, select, textarea { background:var(--bg); border:1px solid var(--line); color:var(--text); padding:10px 12px; font:inherit; border-radius:6px; width:100%; }
-  textarea { min-height:100px; resize:vertical; }
-  button { background:var(--fire); color:#1a0e05; border:0; padding:11px; font:inherit; font-weight:700; cursor:pointer; border-radius:6px; width:100%; }
-  button:hover { filter:brightness(1.1); }
-  button:disabled { opacity:.4; cursor:not-allowed; }
+  .wrap { max-width:1040px; margin:0 auto; padding:28px 16px 64px; }
+  h1 { font-size:1.8rem; margin-bottom:4px; } h2 { font-size:1.25rem; margin:28px 0 12px; }
+  .sub { color:var(--muted); font-size:.92rem; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:4px; font-size:.78rem; font-weight:700; margin-left:8px; vertical-align:middle; }
+  .badge.owner { background:var(--owner); color:#1a0e05; } .badge.admin { background:var(--fire); color:#1a0e05; }
+  .panel { background:var(--panel); border:1px solid var(--line); padding:18px; border-radius:6px; }
+  form { display:grid; gap:12px; } label { display:grid; gap:6px; font-size:.93rem; }
+  input, textarea { background:var(--bg); border:1px solid var(--line); color:var(--text); padding:10px 12px; font:inherit; border-radius:4px; width:100%; }
+  input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--fire); outline-offset:1px; }
+  button { background:var(--fire); color:#1a0e05; border:0; padding:10px 16px; font:inherit; font-weight:700; cursor:pointer; border-radius:4px; }
+  button.owner-btn { background:var(--owner); }
   button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
-  button.ghost.on { border-color:var(--fire); color:var(--fire); }
-  button.danger { background:transparent; color:var(--err); border:1px solid var(--err); padding:5px 10px; width:auto; font-size:.85rem; }
-  button.sm { width:auto; padding:8px 14px; }
-  .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-  .tabs button { flex:1 1 130px; }
-  .msg { min-height:1.4em; font-size:.93rem; } .msg.ok { color:var(--ok); } .msg.err { color:var(--err); }
-  .code-box { background:var(--bg); border:2px dashed var(--fire); padding:16px; text-align:center; border-radius:8px; }
-  .code { font-size:1.8rem; font-weight:700; color:var(--fire); letter-spacing:2px; }
-  .hidden { display:none !important; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; display:grid; gap:9px; align-content:start; }
-  .card.mine { border-color:var(--fire); }
-  .tc { color:var(--fire); font-weight:700; letter-spacing:1.5px; }
-  .bar { height:6px; background:var(--bg); border-radius:6px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--fire); }
-  .badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:.75rem; font-weight:700; background:var(--fire); color:#1a0e05; }
-  .flex { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-  .ts { overflow-x:auto; margin-top:14px; }
-  table { width:100%; border-collapse:collapse; min-width:620px; }
+  button.danger { background:transparent; color:var(--err); border:1px solid var(--err); padding:4px 10px; font-size:.85rem; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .between { justify-content:space-between; }
+  .msg { min-height:1.4em; font-size:.93rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
+  .perm-grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); }
+  .perm-item { display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--line); padding:11px; border-radius:4px; cursor:pointer; }
+  .perm-item input { width:18px; height:18px; accent-color:var(--owner); }
+  .item { border-left:4px solid var(--fire); background:var(--panel); padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; }
+  .item p { white-space:pre-wrap; color:var(--muted); }
+  .ts { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:820px; }
   th,td { text-align:left; padding:9px; border-bottom:1px solid var(--line); font-size:.9rem; vertical-align:top; }
-  th { color:var(--muted); }
-  .news { border-left:4px solid var(--line); padding:12px 14px; background:var(--bg); border-radius:0 6px 6px 0; display:grid; gap:4px; }
-  .news.today { border-left-color:var(--fire); }
-  .news h3 { font-size:1.05rem; } .news p { white-space:pre-wrap; }
-  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.78); display:grid; place-items:center; padding:14px; overflow-y:auto; z-index:10; }
-  .overlay .panel { width:100%; max-width:500px; max-height:92vh; overflow-y:auto; }
+  th { color:var(--muted); font-weight:600; }
+  .hidden { display:none !important; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>টিম ম্যানেজমেন্ট সিস্টেম</h1>
-    <p class="sub">টিম তৈরি করুন, টিম কার্ড থেকে জয়েন করুন এবং আজকের আপডেট দেখুন।</p>
-  </header>
 
-  <nav class="tabs">
-    <button class="ghost on" data-view="create">➕ টিম তৈরি</button>
-    <button class="ghost" data-view="hub">🛡️ টিম কার্ড</button>
-    <button class="ghost" data-view="team">👥 আমার টিম</button>
-    <button class="ghost" data-view="news">📢 আজকের আপডেট</button>
-    <button class="ghost" data-view="admin">🔐 অ্যাডমিন</button>
-  </nav>
-
-  <!-- টিম তৈরি -->
-  <section id="v_create" class="panel">
-    <h2>নতুন টিম তৈরি করুন</h2>
-    <form id="createForm" novalidate>
-      <div class="g2">
-        <label>টিমের নাম *<input id="c_team" maxlength="30"></label>
-        <label>সর্বোচ্চ প্লেয়ার<select id="c_max"><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option></select></label>
-      </div>
-      <div class="g2">
-        <label>ম্যানেজারের নাম *<input id="c_name"></label>
-        <label>ইন-গেম নেম *<input id="c_ign"></label>
-      </div>
-      <div class="g2">
-        <label>জার্সি নাম্বার *<input id="c_num" type="number" min="0" max="99"></label>
-        <label>গেম UID *<input id="c_uid"></label>
-      </div>
-      <div class="g2">
-        <label>মোবাইল *<input id="c_phone" type="tel" placeholder="01XXXXXXXXX"></label>
-        <label>ইমেইল *<input id="c_email" type="email"></label>
-      </div>
-      <button type="submit" id="createBtn">টিম তৈরি করুন</button>
-      <p class="msg" id="createMsg"></p>
+  <!-- লগইন -->
+  <section id="login" class="panel" style="max-width:420px; margin:10vh auto 0;">
+    <h1>কন্ট্রোল প্যানেল</h1>
+    <p class="sub" style="margin-bottom:14px;">ওনার বা অ্যাডমিন, নিজের ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+    <form id="loginForm" novalidate>
+      <label>ইমেইল<input type="email" id="email" autocomplete="username"></label>
+      <label>পাসওয়ার্ড<input type="password" id="pw" autocomplete="current-password"></label>
+      <button type="submit" id="loginBtn">লগইন করুন</button>
+      <p class="msg err" id="loginMsg" role="status"></p>
     </form>
   </section>
 
-  <!-- টিম কার্ড হাব -->
-  <section id="v_hub" class="hidden">
-    <div id="newCodeBox" class="code-box hidden" style="margin-bottom:16px;">
-      <p class="sub">টিম তৈরি হয়েছে! এই কোড প্লেয়ারদের দিন:</p>
-      <div class="code" id="newCode"></div>
-      <button class="sm" id="copyBtn" style="margin-top:8px;">কোড কপি করুন</button>
-    </div>
-    <div class="flex" style="margin-bottom:14px;">
-      <h2 style="margin:0;">টিম কার্ড — Join Team চাপুন</h2>
-      <input id="search" placeholder="🔍 নাম বা কোড" style="max-width:220px;">
-    </div>
-    <div class="cards" id="cards"></div>
-  </section>
-
-  <!-- আমার টিম -->
-  <section id="v_team" class="panel hidden">
-    <div id="teamEmpty" class="sub">আপনি এখনো কোনো টিমে নেই।</div>
-    <div id="teamBody" class="hidden">
-      <div class="flex">
-        <div><h2 id="d_name" style="margin:0;"></h2>
-          <p class="sub">কোড: <span class="tc" id="d_code"></span> · <span id="d_count"></span></p></div>
-        <button class="danger" id="leaveBtn">টিম ছাড়ুন</button>
+  <!-- ড্যাশবোর্ড -->
+  <section id="dash" class="hidden">
+    <div class="row between">
+      <div>
+        <h1>ড্যাশবোর্ড <span id="roleBadge" class="badge"></span></h1>
+        <p class="sub" id="dashSub"></p>
       </div>
-      <div class="ts"><table>
-        <thead><tr><th>সদস্য</th><th>জার্সি</th><th>ইন-গেম / UID</th><th>যোগাযোগ</th><th></th></tr></thead>
-        <tbody id="rows"></tbody>
+      <button class="ghost" id="logout">লগআউট</button>
+    </div>
+
+    <!-- শুধু ওনার -->
+    <div id="ownerControls" class="hidden">
+      <h2>অ্যাডমিন পারমিশন</h2>
+      <div class="panel">
+        <div class="perm-grid">
+          <label class="perm-item"><input type="checkbox" id="perm_postUpdate"> আপডেট পোস্ট করা</label>
+          <label class="perm-item"><input type="checkbox" id="perm_deleteUpdate"> আপডেট মুছে ফেলা</label>
+          <label class="perm-item"><input type="checkbox" id="perm_viewMembers"> প্লেয়ার তালিকা দেখা</label>
+          <label class="perm-item"><input type="checkbox" id="perm_removeMember"> প্লেয়ার বাদ দেওয়া</label>
+          <label class="perm-item"><input type="checkbox" id="perm_exportCsv"> CSV ডাউনলোড</label>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="owner-btn" id="savePerms">পারমিশন সেভ করুন</button><span class="msg" id="permMsg"></span>
+        </div>
+      </div>
+
+      <h2>অ্যাডমিন অ্যাকাউন্ট</h2>
+      <div class="panel">
+        <form id="adminForm" novalidate>
+          <div class="row">
+            <label style="flex:1 1 220px;">অ্যাডমিনের ইমেইল<input type="email" id="ad_email" autocomplete="off"></label>
+            <label style="flex:1 1 220px;">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input type="text" id="ad_pw" autocomplete="off"></label>
+          </div>
+          <div class="row"><button class="owner-btn" type="submit" id="adBtn">অ্যাডমিন তৈরি করুন</button><span class="msg" id="adMsg"></span></div>
+        </form>
+        <div id="adminList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+
+    <div id="sec_post">
+      <h2>আজকের আপডেট পোস্ট করুন</h2>
+      <div class="panel">
+        <form id="newsForm" novalidate>
+          <label>শিরোনাম<input id="n_title" maxlength="80"></label>
+          <label>বিস্তারিত<textarea id="n_body" rows="4" maxlength="1000"></textarea></label>
+          <div class="row"><button type="submit">পোস্ট করুন</button><span class="msg" id="nMsg" role="status"></span></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="sec_list"><h2>পোস্ট করা আপডেট</h2><div id="newsList"></div></div>
+
+    <div id="sec_members">
+      <h2>প্লেয়ার তালিকা <span class="sub" id="mCount"></span></h2>
+      <div class="row" style="margin-bottom:10px;"><button class="ghost" id="exportCsv">CSV ডাউনলোড</button></div>
+      <div class="panel ts"><table>
+        <thead><tr><th>টিম</th><th>নাম</th><th>জার্সি</th><th>ইন-গেম</th><th>UID</th><th>ফোন</th><th>ইমেইল</th><th>রোল</th><th></th></tr></thead>
+        <tbody id="mRows"></tbody>
       </table></div>
     </div>
-  </section>
 
-  <!-- আজকের আপডেট -->
-  <section id="v_news" class="hidden">
-    <h2>📢 টুডে আপডেট নিউজ</h2>
-    <div id="newsList" style="display:grid; gap:12px;"></div>
+    <p class="sub hidden" id="noPerm" style="margin-top:30px; text-align:center;">ওনার এখনো আপনাকে কোনো ফিচারের অনুমতি দেননি।</p>
   </section>
-
-  <!-- অ্যাডমিন -->
-  <section id="v_admin" class="panel hidden">
-    <h2>অ্যাডমিন প্যানেল</h2>
-    <form id="loginForm" novalidate>
-      <label>অ্যাডমিন ইমেইল<input id="a_email" type="email" autocomplete="username"></label>
-      <label>পাসওয়ার্ড<input id="a_pass" type="password" autocomplete="current-password"></label>
-      <button type="submit">লগইন</button>
-      <p class="msg" id="loginMsg"></p>
-    </form>
-    <div id="adminBody" class="hidden">
-      <div class="flex" style="margin-bottom:12px;"><span class="sub" id="adminWho"></span><button class="danger" id="logoutBtn">লগআউট</button></div>
-      <form id="newsForm" novalidate>
-        <label>শিরোনাম *<input id="n_title" maxlength="80"></label>
-        <label>আপডেট বিস্তারিত *<textarea id="n_body" maxlength="1000"></textarea></label>
-        <button type="submit">আপডেট পাবলিশ করুন</button>
-        <p class="msg" id="newsMsg"></p>
-      </form>
-      <h2 style="margin-top:18px;">পাবলিশ করা আপডেট</h2>
-      <div id="adminNews" style="display:grid; gap:10px;"></div>
-    </div>
-  </section>
-</div>
-
-<!-- জয়েন মোডাল -->
-<div id="joinModal" class="overlay hidden">
-  <div class="panel">
-    <div class="flex"><h2 id="joinTitle" style="margin:0;"></h2><button class="ghost sm" id="closeJoin">✕</button></div>
-    <form id="joinForm" novalidate style="margin-top:14px;">
-      <div class="g2">
-        <label>পুরো নাম *<input id="j_name"></label>
-        <label>জার্সি নাম্বার *<input id="j_num" type="number" min="0" max="99"></label>
-      </div>
-      <div class="g2">
-        <label>মোবাইল *<input id="j_phone" type="tel" placeholder="01XXXXXXXXX"></label>
-        <label>ইমেইল *<input id="j_email" type="email"></label>
-      </div>
-      <div class="g2">
-        <label>ইন-গেম নেম *<input id="j_ign"></label>
-        <label>গেম UID *<input id="j_uid"></label>
-      </div>
-      <div class="g2">
-        <label>রোল<select id="j_role"><option>Rusher</option><option>Sniper</option><option>Support</option><option>IGL</option><option>Flex</option></select></label>
-        <label>জেলা / এলাকা<input id="j_city"></label>
-      </div>
-      <button type="submit" id="joinBtn">জয়েন নিশ্চিত করুন</button>
-      <p class="msg" id="joinMsg"></p>
-    </form>
-  </div>
 </div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
   import { getDatabase, ref, set, get, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDskk0gK4ueqH8cP3EmfIWotQvbvOqemHg",
@@ -190,211 +131,189 @@
     appId: "1:154855617075:web:8aa14b0dc0d116b9cae946",
     measurementId: "G-ZCWVTW0M2L"
   };
+  const OWNER_EMAIL = "tuhinrobi103@gmail.com"; // শুধু এই ইমেইল ওনার
+
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const auth = getAuth(app);
-
   const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const phoneOk = p => /^(\+?88)?01[3-9]\d{8}$/.test(p.replace(/[\s-]/g, ""));
-  const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
   const say = (el, t, ok) => { el.textContent = t; el.className = "msg " + (ok ? "ok" : "err"); };
+  const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-  let myCode = localStorage.getItem("ff_team_code");
-  let myKey = localStorage.getItem("ff_player_key");
-  let teams = {}, loaded = false, newsItems = [], joinCode = null, isAdmin = false, view = "create";
+  let role = "";            // "owner" | "admin" | ""
+  let perms = { postUpdate:true, deleteUpdate:false, viewMembers:true, removeMember:false, exportCsv:false };
+  let news = [], members = [], admins = [], unsubs = [];
 
-  // ---------- ভিউ ----------
-  function go(v) {
-    view = v;
-    ["create","hub","team","news","admin"].forEach(x => $("v_" + x).classList.toggle("hidden", x !== v));
-    document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === v));
-  }
-  document.querySelector(".tabs").addEventListener("click", e => {
-    const b = e.target.closest("button[data-view]"); if (!b) return;
-    if (b.dataset.view !== "hub") $("newCodeBox").classList.add("hidden");
-    go(b.dataset.view);
-  });
-  function setMine(code, key) {
-    myCode = code; myKey = key;
-    if (code) { localStorage.setItem("ff_team_code", code); localStorage.setItem("ff_player_key", key); }
-    else { localStorage.removeItem("ff_team_code"); localStorage.removeItem("ff_player_key"); }
-  }
+  const can = k => role === "owner" || !!perms[k];
 
-  // ---------- টিম তৈরি ----------
-  $("createForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const msg = $("createMsg");
-    if (myCode) return say(msg, "আপনি আগেই একটি টিমে আছেন। আগে টিম ছাড়ুন।", false);
-    const d = { team:$("c_team").value.trim(), name:$("c_name").value.trim(), ign:$("c_ign").value.trim(),
-      num:$("c_num").value.trim(), uid:$("c_uid").value.trim(), phone:$("c_phone").value.trim(), email:$("c_email").value.trim() };
-    if (!d.team || !d.name || !d.ign || !d.num || !d.uid) return say(msg, "সব * চিহ্নিত ঘর পূরণ করুন।", false);
-    if (!phoneOk(d.phone)) return say(msg, "সঠিক মোবাইল নাম্বার দিন।", false);
-    if (!emailOk(d.email)) return say(msg, "সঠিক ইমেইল দিন।", false);
-    $("createBtn").disabled = true;
-    try {
-      let code, tries = 0;
-      do { code = "TM" + Math.floor(1000 + Math.random() * 9000); tries++; }
-      while ((await get(ref(db, "teams/" + code))).exists() && tries < 10);
-      const memberRef = push(ref(db, "teams/" + code + "/members"));
-      const now = new Date().toISOString();
-      await set(ref(db, "teams/" + code), {
-        teamName: d.team, managerName: d.name, max: +$("c_max").value, createdAt: now,
-        members: { [memberRef.key]: { name:d.name, number:d.num, email:d.email, phone:d.phone, ign:d.ign, uid:d.uid,
-          role:"Manager", city:"", isManager:true, joinedAt:now } }
-      });
-      setMine(code, memberRef.key);
-      e.target.reset(); say(msg, "", true);
-      $("newCode").textContent = code; $("newCodeBox").classList.remove("hidden");
-      render(); go("hub");
-    } catch (err) { say(msg, "সমস্যা হয়েছে: " + err.message, false); }
-    $("createBtn").disabled = false;
-  });
-  $("copyBtn").onclick = () => navigator.clipboard.writeText($("newCode").textContent)
-    .then(() => $("copyBtn").textContent = "কপি হয়েছে ✓").catch(() => $("copyBtn").textContent = "কপি করা যায়নি");
-
-  // ---------- টিম কার্ড ----------
-  const members = t => Object.entries(t.members || {});
-  function renderHub() {
-    const q = $("search").value.trim().toLowerCase();
-    const list = Object.entries(teams).filter(([c, t]) => !q || c.toLowerCase().includes(q) || (t.teamName || "").toLowerCase().includes(q));
-    $("cards").innerHTML = list.length ? list.map(([code, t]) => {
-      const ms = members(t), max = t.max || 6, full = ms.length >= max, mine = code === myCode;
-      return `<div class="card ${mine ? "mine" : ""}">
-        <div class="flex"><h3>${esc(t.teamName)}</h3><span class="tc">${esc(code)}</span></div>
-        <div class="sub">ম্যানেজার: ${esc(t.managerName)}</div>
-        <div class="bar"><i style="width:${Math.round(ms.length / max * 100)}%"></i></div>
-        <div class="sub">${ms.length}/${max} প্লেয়ার ${full ? "· টিম ফুল" : ""}</div>
-        <div class="sub">${ms.map(([, m]) => esc(m.ign || m.name)).join(", ")}</div>
-        <button data-join="${esc(code)}" ${full || myCode ? "disabled" : ""}>${mine ? "আপনার টিম" : myCode ? "আপনি অন্য টিমে আছেন" : full ? "টিম ফুল" : "Join Team"}</button>
-      </div>`;
-    }).join("") : `<div class="panel sub">এখনো কোনো টিম নেই।</div>`;
-  }
-  $("search").addEventListener("input", renderHub);
-  $("cards").addEventListener("click", e => {
-    const b = e.target.closest("[data-join]"); if (!b || b.disabled) return;
-    joinCode = b.dataset.join;
-    $("joinTitle").textContent = teams[joinCode].teamName + " — জয়েন করুন";
-    $("joinForm").reset(); say($("joinMsg"), "", true); $("joinModal").classList.remove("hidden");
-  });
-  $("closeJoin").onclick = () => $("joinModal").classList.add("hidden");
-  $("joinModal").addEventListener("click", e => { if (e.target.id === "joinModal") e.target.classList.add("hidden"); });
-
-  // ---------- জয়েন ----------
-  $("joinForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const msg = $("joinMsg");
-    const m = { name:$("j_name").value.trim(), number:$("j_num").value.trim(), phone:$("j_phone").value.trim(),
-      email:$("j_email").value.trim(), ign:$("j_ign").value.trim(), uid:$("j_uid").value.trim(),
-      role:$("j_role").value, city:$("j_city").value.trim(), isManager:false, joinedAt:new Date().toISOString() };
-    if (!m.name || !m.number || !m.ign || !m.uid) return say(msg, "সব * চিহ্নিত ঘর পূরণ করুন।", false);
-    if (!phoneOk(m.phone)) return say(msg, "সঠিক মোবাইল নাম্বার দিন।", false);
-    if (!emailOk(m.email)) return say(msg, "সঠিক ইমেইল দিন।", false);
-    $("joinBtn").disabled = true;
-    try {
-      const snap = await get(ref(db, "teams/" + joinCode));
-      if (!snap.exists()) return say(msg, "এই টিম আর নেই।", false);
-      const t = snap.val(), ms = Object.values(t.members || {});
-      if (ms.length >= (t.max || 6)) return say(msg, "টিম ফুল হয়ে গেছে।", false);
-      if (ms.some(x => String(x.number) === m.number)) return say(msg, "এই জার্সি নাম্বার আগেই নেওয়া হয়েছে।", false);
-      if (ms.some(x => x.uid === m.uid || (x.email || "").toLowerCase() === m.email.toLowerCase())) return say(msg, "এই UID বা ইমেইল দিয়ে আগেই জয়েন করা হয়েছে।", false);
-      const r = push(ref(db, "teams/" + joinCode + "/members"));
-      await set(r, m);
-      setMine(joinCode, r.key);
-      say(msg, "✅ সফলভাবে জয়েন হয়েছে!", true);
-      setTimeout(() => { $("joinModal").classList.add("hidden"); render(); go("team"); }, 700);
-    } catch (err) { say(msg, "সমস্যা হয়েছে: " + err.message, false); }
-    $("joinBtn").disabled = false;
-  });
-
-  // ---------- আমার টিম ----------
-  function renderTeam() {
-    const t = myCode && teams[myCode];
-    $("teamEmpty").classList.toggle("hidden", !!t);
-    $("teamBody").classList.toggle("hidden", !t);
-    if (!t) return;
-    const ms = members(t), iAmMgr = t.members?.[myKey]?.isManager;
-    $("d_name").textContent = t.teamName; $("d_code").textContent = myCode;
-    $("d_count").textContent = ms.length + "/" + (t.max || 6) + " প্লেয়ার";
-    $("rows").innerHTML = ms.map(([k, m]) => `<tr>
-      <td>${esc(m.name)} ${m.isManager ? '<span class="badge">ম্যানেজার</span>' : ""}<div class="sub">${esc(m.role)}${m.city ? " · " + esc(m.city) : ""}</div></td>
-      <td>#${esc(m.number)}</td><td>${esc(m.ign)}<div class="sub">UID ${esc(m.uid)}</div></td>
-      <td>${esc(m.phone)}<div class="sub">${esc(m.email)}</div></td>
-      <td>${iAmMgr && !m.isManager ? `<button class="danger" data-kick="${esc(k)}">কিক</button>` : ""}</td></tr>`).join("");
-  }
-  $("rows").addEventListener("click", async e => {
-    const b = e.target.closest("[data-kick]"); if (!b) return;
-    const m = teams[myCode]?.members?.[b.dataset.kick];
-    if (m && confirm(m.name + " কে কিক করতে চান?")) await remove(ref(db, "teams/" + myCode + "/members/" + b.dataset.kick));
-  });
-  $("leaveBtn").addEventListener("click", async () => {
-    const mgr = teams[myCode]?.members?.[myKey]?.isManager;
-    if (!confirm(mgr ? "আপনি ম্যানেজার। ছাড়লে পুরো টিম মুছে যাবে। নিশ্চিত?" : "টিম ছেড়ে দিতে চান?")) return;
-    const code = myCode, key = myKey;
-    setMine(null);
-    await remove(ref(db, mgr ? "teams/" + code : "teams/" + code + "/members/" + key));
-    render(); go("hub");
-  });
-
-  // ---------- রেন্ডার + টিম লিসেনার ----------
-  function render() { renderHub(); renderTeam(); }
-  onValue(ref(db, "teams"), snap => {
-    teams = snap.val() || {}; loaded = true;
-    if (myCode && !teams[myCode]?.members?.[myKey]) { // কিক বা টিম মুছে গেলে
-      setMine(null);
-      if (view === "team") go("hub");
-    }
-    render();
-  });
-
-  // ---------- নিউজ ----------
-  const isToday = iso => new Date(iso).toDateString() === new Date().toDateString();
-  const fmt = iso => new Date(iso).toLocaleString("bn-BD", { dateStyle:"medium", timeStyle:"short" });
-  const newsHtml = (n, admin) => `<div class="news ${isToday(n.createdAt) ? "today" : ""}">
-    <div class="flex"><h3>${esc(n.title)}</h3>${isToday(n.createdAt) ? '<span class="badge">আজকের</span>' : ""}</div>
-    <p>${esc(n.body)}</p><div class="sub">${fmt(n.createdAt)}</div>
-    ${admin ? `<div><button class="danger" data-del="${esc(n.id)}">মুছুন</button></div>` : ""}</div>`;
-  function renderNews() {
-    const today = newsItems.filter(n => isToday(n.createdAt)), old = newsItems.filter(n => !isToday(n.createdAt));
-    $("newsList").innerHTML = !newsItems.length ? `<div class="panel sub">এখনো কোনো আপডেট নেই।</div>` :
-      (today.length ? today.map(n => newsHtml(n)).join("") : `<div class="panel sub">আজ এখনো নতুন আপডেট দেওয়া হয়নি।</div>`) +
-      (old.length ? `<h2 style="margin-top:10px;">আগের আপডেট</h2>` + old.map(n => newsHtml(n)).join("") : "");
-    $("adminNews").innerHTML = newsItems.map(n => newsHtml(n, true)).join("");
-  }
-  onValue(ref(db, "news"), snap => {
-    const v = snap.val() || {};
-    newsItems = Object.entries(v).map(([id, n]) => ({ id, ...n })).sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 60);
-    renderNews();
-  });
-
-  // ---------- অ্যাডমিন ----------
-  onAuthStateChanged(auth, u => {
-    isAdmin = !!u;
-    $("loginForm").classList.toggle("hidden", isAdmin);
-    $("adminBody").classList.toggle("hidden", !isAdmin);
-    $("adminWho").textContent = u ? "লগইন: " + u.email : "";
-  });
+  // ---------- লগইন ----------
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
-    try { await signInWithEmailAndPassword(auth, $("a_email").value.trim(), $("a_pass").value); $("a_pass").value = ""; say($("loginMsg"), "", true); }
+    const email = $("email").value.trim(), pw = $("pw").value;
+    if (!emailOk(email) || !pw) return say($("loginMsg"), "ইমেইল ও পাসওয়ার্ড দিন।", false);
+    $("loginBtn").disabled = true;
+    try { await signInWithEmailAndPassword(auth, email, pw); $("pw").value = ""; say($("loginMsg"), "", true); }
     catch { say($("loginMsg"), "ইমেইল বা পাসওয়ার্ড ভুল।", false); }
+    $("loginBtn").disabled = false;
   });
-  $("logoutBtn").onclick = () => signOut(auth);
-  $("newsForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const title = $("n_title").value.trim(), body = $("n_body").value.trim(), msg = $("newsMsg");
-    if (!title || !body) return say(msg, "শিরোনাম ও বিস্তারিত দিন।", false);
-    try { await set(push(ref(db, "news")), { title, body, createdAt: new Date().toISOString() });
-      e.target.reset(); say(msg, "✅ আপডেট পাবলিশ হয়েছে।", true); }
-    catch { say(msg, "পাবলিশ করা যায়নি। অ্যাডমিন অনুমতি ও Database Rules চেক করুন।", false); }
-  });
-  $("adminNews").addEventListener("click", async e => {
-    const b = e.target.closest("[data-del]");
-    if (b && confirm("এই আপডেট মুছবেন?")) { try { await remove(ref(db, "news/" + b.dataset.del)); } catch { alert("মুছতে পারিনি।"); } }
+  $("logout").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async user => {
+    unsubs.forEach(u => u()); unsubs = []; role = "";
+    if (!user) { $("login").classList.remove("hidden"); $("dash").classList.add("hidden"); return; }
+    if ((user.email || "").toLowerCase() === OWNER_EMAIL) role = "owner";
+    else {
+      try { if ((await get(ref(db, "admins/" + user.uid))).exists()) role = "admin"; } catch {}
+    }
+    if (!role) {
+      await signOut(auth);
+      say($("loginMsg"), "এই অ্যাকাউন্টের প্যানেলে ঢোকার অনুমতি নেই।", false);
+      return;
+    }
+    $("login").classList.add("hidden"); $("dash").classList.remove("hidden");
+    $("roleBadge").textContent = role === "owner" ? "OWNER" : "ADMIN";
+    $("roleBadge").className = "badge " + role;
+    $("dashSub").textContent = role === "owner" ? "আপনি ওনার। সম্পূর্ণ নিয়ন্ত্রণ আপনার হাতে।" : "আপনি অ্যাডমিন। ওনারের দেওয়া অনুমতি অনুযায়ী কাজ করুন।";
+    $("ownerControls").classList.toggle("hidden", role !== "owner");
+    startListeners();
   });
 
-  // শুরুতে: টিমে থাকলে "আমার টিম" খুলবে
-  if (myCode && myKey) go("team");
+  function startListeners() {
+    unsubs.push(onValue(ref(db, "admin_permissions"), s => {
+      perms = { ...perms, ...(s.val() || {}) };
+      ["postUpdate","deleteUpdate","viewMembers","removeMember","exportCsv"].forEach(k => $("perm_" + k).checked = !!perms[k]);
+      applyPerms();
+    }));
+    unsubs.push(onValue(ref(db, "news"), s => {
+      news = Object.entries(s.val() || {}).map(([key, n]) => ({ key, ...n })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      renderNews();
+    }, () => {}));
+    unsubs.push(onValue(ref(db, "teams"), s => {
+      members = [];
+      Object.entries(s.val() || {}).forEach(([code, t]) => Object.entries(t.members || {}).forEach(([key, m]) =>
+        members.push({ code, key, team: t.teamName, ...m })));
+      renderMembers();
+    }, () => {}));
+    if (role === "owner") unsubs.push(onValue(ref(db, "admins"), s => {
+      admins = Object.entries(s.val() || {}).map(([uid, a]) => ({ uid, ...a })); renderAdmins();
+    }));
+  }
+
+  function applyPerms() {
+    $("sec_post").classList.toggle("hidden", !can("postUpdate"));
+    $("sec_members").classList.toggle("hidden", !can("viewMembers"));
+    $("exportCsv").classList.toggle("hidden", !can("exportCsv"));
+    $("noPerm").classList.toggle("hidden", role === "owner" || can("postUpdate") || can("viewMembers") || can("deleteUpdate"));
+    renderNews(); renderMembers();
+  }
+
+  // ---------- ওনার: পারমিশন ও অ্যাডমিন ----------
+  $("savePerms").onclick = async () => {
+    if (role !== "owner") return;
+    try {
+      await set(ref(db, "admin_permissions"), {
+        postUpdate:$("perm_postUpdate").checked, deleteUpdate:$("perm_deleteUpdate").checked,
+        viewMembers:$("perm_viewMembers").checked, removeMember:$("perm_removeMember").checked, exportCsv:$("perm_exportCsv").checked });
+      say($("permMsg"), "পারমিশন সেভ হয়েছে।", true);
+    } catch { say($("permMsg"), "সেভ করা যায়নি।", false); }
+    setTimeout(() => $("permMsg").textContent = "", 3000);
+  };
+
+  $("adminForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (role !== "owner") return;
+    const email = $("ad_email").value.trim().toLowerCase(), pw = $("ad_pw").value;
+    if (!emailOk(email)) return say($("adMsg"), "সঠিক ইমেইল দিন।", false);
+    if (email === OWNER_EMAIL) return say($("adMsg"), "এটা ওনারের ইমেইল।", false);
+    if (pw.length < 8) return say($("adMsg"), "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।", false);
+    $("adBtn").disabled = true;
+    try {
+      // আলাদা অ্যাপ ব্যবহার করা হয়, যাতে ওনারের লগইন না কাটে
+      const sec = initializeApp(firebaseConfig, "sec" + Date.now());
+      const secAuth = getAuth(sec);
+      const cred = await createUserWithEmailAndPassword(secAuth, email, pw);
+      await set(ref(db, "admins/" + cred.user.uid), { email, createdAt: new Date().toISOString() });
+      await signOut(secAuth);
+      e.target.reset(); say($("adMsg"), "অ্যাডমিন তৈরি হয়েছে। ইমেইল-পাসওয়ার্ড তাকে দিন।", true);
+    } catch (err) {
+      say($("adMsg"), err.code === "auth/email-already-in-use" ? "এই ইমেইল আগেই আছে।" : "তৈরি করা যায়নি: " + (err.code || err.message), false);
+    }
+    $("adBtn").disabled = false;
+  });
+
+  function renderAdmins() {
+    const box = $("adminList"); box.innerHTML = "";
+    if (!admins.length) { box.innerHTML = '<p class="sub">এখনো কোনো অ্যাডমিন নেই।</p>'; return; }
+    admins.forEach(a => {
+      const d = document.createElement("div"); d.className = "row between";
+      d.style.cssText = "padding:8px 0; border-bottom:1px solid var(--line);";
+      const s = document.createElement("span"); s.textContent = a.email;
+      const b = document.createElement("button"); b.className = "danger"; b.textContent = "অ্যাক্সেস বাতিল";
+      b.onclick = async () => { if (confirm(a.email + " এর অ্যাক্সেস বাতিল করবেন?")) await remove(ref(db, "admins/" + a.uid)); };
+      d.append(s, b); box.appendChild(d);
+    });
+  }
+
+  // ---------- আপডেট ----------
+  $("newsForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!can("postUpdate")) return;
+    const title = $("n_title").value.trim(), body = $("n_body").value.trim();
+    if (!title || !body) return say($("nMsg"), "শিরোনাম ও বিস্তারিত দিন।", false);
+    try {
+      await set(push(ref(db, "news")), { title, body, createdAt: new Date().toISOString(), by: role });
+      e.target.reset(); say($("nMsg"), "আপডেট পোস্ট হয়েছে।", true);
+    } catch { say($("nMsg"), "পোস্ট করা যায়নি। অনুমতি চেক করুন।", false); }
+    setTimeout(() => $("nMsg").textContent = "", 3000);
+  });
+
+  function renderNews() {
+    const box = $("newsList"); box.innerHTML = "";
+    if (!news.length) { box.innerHTML = '<p class="sub">এখনো কোনো আপডেট নেই।</p>'; return; }
+    news.forEach(n => {
+      const el = document.createElement("div"); el.className = "item";
+      const l = document.createElement("div");
+      const h = document.createElement("strong"); h.textContent = n.title;
+      const p = document.createElement("p"); p.textContent = n.body;
+      const t = document.createElement("div"); t.className = "sub"; t.textContent = new Date(n.createdAt).toLocaleString("bn-BD");
+      l.append(h, p, t); el.appendChild(l);
+      if (can("deleteUpdate")) {
+        const b = document.createElement("button"); b.className = "danger"; b.textContent = "মুছুন";
+        b.onclick = async () => { if (confirm("আপডেটটি মুছবেন?")) try { await remove(ref(db, "news/" + n.key)); } catch { alert("মুছতে পারিনি।"); } };
+        el.appendChild(b);
+      }
+      box.appendChild(el);
+    });
+  }
+
+  // ---------- প্লেয়ার ----------
+  function renderMembers() {
+    const body = $("mRows"); body.innerHTML = "";
+    $("mCount").textContent = "(" + members.length + " জন)";
+    if (!members.length) { body.innerHTML = '<tr><td colspan="9" class="sub">এখনো কেউ জয়েন করেনি।</td></tr>'; return; }
+    members.forEach(m => {
+      const tr = document.createElement("tr");
+      [m.team, m.name, m.number ? "#" + m.number : "", m.ign, m.uid, m.phone, m.email, m.role].forEach(v => {
+        const td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td); });
+      const td = document.createElement("td");
+      if (can("removeMember") && !m.isManager) {
+        const b = document.createElement("button"); b.className = "danger"; b.textContent = "বাদ দিন";
+        b.onclick = async () => { if (confirm((m.ign || m.name) + " কে বাদ দেবেন?")) await remove(ref(db, "teams/" + m.code + "/members/" + m.key)); };
+        td.appendChild(b);
+      }
+      tr.appendChild(td); body.appendChild(tr);
+    });
+  }
+
+  $("exportCsv").onclick = () => {
+    if (!can("exportCsv")) return;
+    const rows = [["টিম","নাম","জার্সি","ইন-গেম","UID","ফোন","ইমেইল","রোল","এলাকা"]];
+    members.forEach(m => rows.push([m.team, m.name, m.number, m.ign, m.uid, m.phone, m.email, m.role, m.city]));
+    const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+    a.download = "players.csv"; a.click();
+  };
 </script>
 </body>
-</html>
+  </html>
