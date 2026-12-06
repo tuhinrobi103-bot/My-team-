@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ওনার ও অ্যাডমিন প্যানেল</title>
 <style>
-  :root { --bg:#14110f; --panel:#1e1a17; --line:#3a322c; --text:#f1ebe4; --muted:#a39a90; --fire:#ff6a1a; --owner:#f5b041; --ok:#4cc38a; --err:#ff5c5c; }
+  :root { --bg:#14110f; --panel:#1e1a17; --line:#3a322c; --text:#f1ebe6; --muted:#a39a90; --fire:#ff6a1a; --owner:#f5b041; --ok:#2ecc71; --err:#e74c3c; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--bg); color:var(--text); font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif; line-height:1.6; }
+  body { background:var(--bg); color:var(--text); font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif; line-height:1.5; }
   .wrap { max-width:1040px; margin:0 auto; padding:28px 16px 64px; }
   h1 { font-size:1.8rem; margin-bottom:4px; } h2 { font-size:1.25rem; margin:28px 0 12px; }
   .sub { color:var(--muted); font-size:.92rem; }
-  .badge { display:inline-block; padding:2px 10px; border-radius:4px; font-size:.78rem; font-weight:700; margin-left:8px; vertical-align:middle; }
+  .badge { display:inline-block; padding:2px 10px; border-radius:4px; font-size:.78rem; font-weight:700; margin-left:8px; }
   .badge.owner { background:var(--owner); color:#1a0e05; } .badge.admin { background:var(--fire); color:#1a0e05; }
-  .panel { background:var(--panel); border:1px solid var(--line); padding:18px; border-radius:6px; }
-  form { display:grid; gap:12px; } label { display:grid; gap:6px; font-size:.93rem; }
-  input, textarea { background:var(--bg); border:1px solid var(--line); color:var(--text); padding:10px 12px; font:inherit; border-radius:4px; width:100%; }
-  input:focus, textarea:focus, button:focus-visible { outline:2px solid var(--fire); outline-offset:1px; }
-  button { background:var(--fire); color:#1a0e05; border:0; padding:10px 16px; font:inherit; font-weight:700; cursor:pointer; border-radius:4px; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:18px; }
+  form { display:grid; gap:12px; } label { display:grid; gap:6px; font-size:.9rem; }
+  input, textarea { background:var(--bg); border:1px solid var(--line); color:var(--text); padding:10px 12px; border-radius:4px; font:inherit; width:100%; }
+  input:focus, textarea:focus { outline:2px solid var(--fire); outline-offset:1px; }
+  button { background:var(--fire); color:#1a0e05; border:0; padding:10px 16px; border-radius:4px; font:inherit; font-weight:700; cursor:pointer; }
   button.owner-btn { background:var(--owner); }
   button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
   button.danger { background:transparent; color:var(--err); border:1px solid var(--err); padding:4px 10px; font-size:.85rem; }
@@ -26,9 +26,9 @@
   .between { justify-content:space-between; }
   .msg { min-height:1.4em; font-size:.93rem; } .msg.err { color:var(--err); } .msg.ok { color:var(--ok); }
   .perm-grid { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); }
-  .perm-item { display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--line); padding:11px; border-radius:4px; cursor:pointer; }
+  .perm-item { display:flex; align-items:center; gap:10px; background:var(--bg); border:1px solid var(--line); padding:11px 12px; border-radius:4px; cursor:pointer; }
   .perm-item input { width:18px; height:18px; accent-color:var(--owner); }
-  .item { border-left:4px solid var(--fire); background:var(--panel); padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; }
+  .item { border-left:4px solid var(--fire); background:var(--panel); padding:12px 14px; margin-bottom:10px; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
   .item p { white-space:pre-wrap; color:var(--muted); }
   .ts { overflow-x:auto; } table { width:100%; border-collapse:collapse; min-width:820px; }
   th,td { text-align:left; padding:9px; border-bottom:1px solid var(--line); font-size:.9rem; vertical-align:top; }
@@ -42,7 +42,7 @@
   <!-- লগইন -->
   <section id="login" class="panel" style="max-width:420px; margin:10vh auto 0;">
     <h1>কন্ট্রোল প্যানেল</h1>
-    <p class="sub" style="margin-bottom:14px;">ওনার বা অ্যাডমিন, নিজের ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+    <p class="sub" style="margin-bottom:14px;">ওনার বা অ্যাডমিন, নিজের ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন。</p>
     <form id="loginForm" novalidate>
       <label>ইমেইল<input type="email" id="email" autocomplete="username"></label>
       <label>পাসওয়ার্ড<input type="password" id="pw" autocomplete="current-password"></label>
@@ -81,39 +81,44 @@
       <div class="panel">
         <form id="adminForm" novalidate>
           <div class="row">
-            <label style="flex:1 1 220px;">অ্যাডমিনের ইমেইল<input type="email" id="ad_email" autocomplete="off"></label>
-            <label style="flex:1 1 220px;">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input type="text" id="ad_pw" autocomplete="off"></label>
+            <label style="flex:1 1 220px;">অ্যাডমিনের ইমেইল<input type="email" id="ad_email" placeholder="admin@gmail.com"></label>
+            <label style="flex:1 1 220px;">পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input type="password" id="ad_pw" placeholder="••••••••"></label>
           </div>
-          <div class="row"><button class="owner-btn" type="submit" id="adBtn">অ্যাডমিন তৈরি করুন</button><span class="msg" id="adMsg"></span></div>
+          <div class="row">
+            <button class="owner-btn" type="submit" id="adBtn">অ্যাডমিন তৈরি করুন</button><span class="msg" id="adMsg"></span>
+          </div>
         </form>
         <div id="adminList" style="margin-top:14px;"></div>
       </div>
     </div>
 
+    <!-- আপডেট পোস্ট -->
     <div id="sec_post">
-      <h2>আজকের আপডেট পোস্ট করুন</h2>
+      <h2>আপডেট পোস্ট করুন</h2>
       <div class="panel">
         <form id="newsForm" novalidate>
           <label>শিরোনাম<input id="n_title" maxlength="80"></label>
           <label>বিস্তারিত<textarea id="n_body" rows="4" maxlength="1000"></textarea></label>
-          <div class="row"><button type="submit">পোস্ট করুন</button><span class="msg" id="nMsg" role="status"></span></div>
+          <div class="row"><button type="submit">পোস্ট করুন</button><span class="msg" id="nMsg"></span></div>
         </form>
       </div>
     </div>
 
-    <div id="sec_list"><h2>পোস্ট করা আপডেট</h2><div id="newsList"></div></div>
+    <div id="sec_news"><h2>আগের আপডেট</h2><div id="newsList"></div></div>
 
     <div id="sec_members">
-      <h2>প্লেয়ার তালিকা <span class="sub" id="mCount"></span></h2>
-      <div class="row" style="margin-bottom:10px;"><button class="ghost" id="exportCsv">CSV ডাউনলোড</button></div>
-      <div class="panel ts"><table>
-        <thead><tr><th>টিম</th><th>নাম</th><th>জার্সি</th><th>ইন-গেম</th><th>UID</th><th>ফোন</th><th>ইমেইল</th><th>রোল</th><th></th></tr></thead>
-        <tbody id="mRows"></tbody>
-      </table></div>
+      <div class="row between" style="margin-top:28px; margin-bottom:12px;">
+        <h2 style="margin:0;">প্লেয়ার তালিকা (<span id="mCount">0</span>)</h2>
+        <button class="ghost" id="exportCsv">CSV ডাউনলোড</button>
+      </div>
+      <div class="panel ts">
+        <table><thead><tr><th>নং</th><th>নাম</th><th>টিম</th><th>ইন-গেম</th><th>UID</th><th>ফোন</th><th>ইমেইল</th><th>রোল</th><th>অ্যাকশন</th></tr></thead><tbody id="mRows"></tbody></table>
+      </div>
     </div>
 
-    <p class="sub hidden" id="noPerm" style="margin-top:30px; text-align:center;">ওনার এখনো আপনাকে কোনো ফিচারের অনুমতি দেননি।</p>
+    <p id="noPerm" class="sub hidden" style="margin-top:30px; text-align:center;">ওনার এখনো আপনাকে কোনো ফিচারের অনুমতি দেননি。</p>
   </section>
+
 </div>
 
 <script type="module">
@@ -122,58 +127,73 @@
   import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
   const firebaseConfig = {
-    apiKey: "AIzaSyDskk0gK4ueqH8cP3EmfIWotQvbvOqemHg",
+    apiKey: "AIzaSyD4g0k6puangH1fC6w0qvbmquH4w",
     authDomain: "my-team-c6421.firebaseapp.com",
     databaseURL: "https://my-team-c6421-default-rtdb.firebaseio.com",
     projectId: "my-team-c6421",
     storageBucket: "my-team-c6421.firebasestorage.app",
-    messagingSenderId: "154855617075",
-    appId: "1:154855617075:web:8aa14b0dc0d116b9cae946",
-    measurementId: "G-ZCWVTW0M2L"
+    messagingSenderId: "13405387075",
+    appId: "1:13405387075:web:0a1a4db0dc6d115b9cae56",
+    measurementId: "G-404T5H0981"
   };
-  const OWNER_EMAIL = "tuhinrobi103@gmail.com"; // শুধু এই ইমেইল ওনার
+
+  const OWNER_EMAIL = "tuhinrobi103@gmail.com";
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
   const auth = getAuth(app);
+
   const $ = id => document.getElementById(id);
   const say = (el, t, ok) => { el.textContent = t; el.className = "msg " + (ok ? "ok" : "err"); };
   const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-  let role = "";            // "owner" | "admin" | ""
-  let perms = { postUpdate:true, deleteUpdate:false, viewMembers:true, removeMember:false, exportCsv:false };
+  let role = "";
+  let perms = { postUpdate:false, deleteUpdate:false, viewMembers:true, removeMember:false, exportCsv:false };
   let news = [], members = [], admins = [], unsubs = [];
 
-  const can = k => role === "owner" || !!perms[k];
+  const can = k => role === "owner" || !perms[k];
 
-  // ---------- লগইন ----------
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
     const email = $("email").value.trim(), pw = $("pw").value;
-    if (!emailOk(email) || !pw) return say($("loginMsg"), "ইমেইল ও পাসওয়ার্ড দিন।", false);
+    if (!email || !pw) return say($("loginMsg"), "ইমেইল ও পাসওয়ার্ড দিন", false);
     $("loginBtn").disabled = true;
-    try { await signInWithEmailAndPassword(auth, email, pw); $("pw").value = ""; say($("loginMsg"), "", true); }
-    catch { say($("loginMsg"), "ইমেইল বা পাসওয়ার্ড ভুল।", false); }
+    try {
+      await signInWithEmailAndPassword(auth, email, pw);
+      $("pw").value = "";
+      say($("loginMsg"), "", true);
+    } catch {
+      say($("loginMsg"), "ইমেইল বা পাসওয়ার্ড ভুল。", false);
+    }
     $("loginBtn").disabled = false;
   });
+
   $("logout").onclick = () => signOut(auth);
 
   onAuthStateChanged(auth, async user => {
     unsubs.forEach(u => u()); unsubs = []; role = "";
-    if (!user) { $("login").classList.remove("hidden"); $("dash").classList.add("hidden"); return; }
+    if (!user) {
+      $("login").classList.remove("hidden");
+      $("dash").classList.add("hidden");
+      return;
+    }
     if ((user.email || "").toLowerCase() === OWNER_EMAIL) role = "owner";
     else {
-      try { if ((await get(ref(db, "admins/" + user.uid))).exists()) role = "admin"; } catch {}
+      try {
+        if ((await get(ref(db, "admins/" + user.uid))).exists()) role = "admin";
+      } catch {}
     }
     if (!role) {
       await signOut(auth);
-      say($("loginMsg"), "এই অ্যাকাউন্টের প্যানেলে ঢোকার অনুমতি নেই।", false);
-      return;
+      return say($("loginMsg"), "এই অ্যাকাউন্টের প্যানেলে ঢোকার অনুমতি নেই。", false);
     }
-    $("login").classList.add("hidden"); $("dash").classList.remove("hidden");
+    $("login").classList.add("hidden");
+    $("dash").classList.remove("hidden");
     $("roleBadge").textContent = role === "owner" ? "OWNER" : "ADMIN";
     $("roleBadge").className = "badge " + role;
-    $("dashSub").textContent = role === "owner" ? "আপনি ওনার। সম্পূর্ণ নিয়ন্ত্রণ আপনার হাতে।" : "আপনি অ্যাডমিন। ওনারের দেওয়া অনুমতি অনুযায়ী কাজ করুন।";
+    $("dashSub").textContent = role === "owner"
+      ? "আপনি ওনার। সম্পূর্ণ নিয়ন্ত্রণ আপনার হাতে。"
+      : "আপনি অ্যাডমিন। ওনারের দেওয়া অনুমতি অনুযায়ী কাজ করতে পারবেন।";
     $("ownerControls").classList.toggle("hidden", role !== "owner");
     startListeners();
   });
@@ -181,22 +201,33 @@
   function startListeners() {
     unsubs.push(onValue(ref(db, "admin_permissions"), s => {
       perms = { ...perms, ...(s.val() || {}) };
-      ["postUpdate","deleteUpdate","viewMembers","removeMember","exportCsv"].forEach(k => $("perm_" + k).checked = !!perms[k]);
+      ["postUpdate","deleteUpdate","viewMembers","removeMember","exportCsv"].forEach(k => {
+        $("perm_" + k).checked = !perms[k];
+      });
       applyPerms();
     }));
+
     unsubs.push(onValue(ref(db, "news"), s => {
       news = Object.entries(s.val() || {}).map(([key, n]) => ({ key, ...n })).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
       renderNews();
-    }, () => {}));
+    }));
+
     unsubs.push(onValue(ref(db, "teams"), s => {
       members = [];
-      Object.entries(s.val() || {}).forEach(([code, t]) => Object.entries(t.members || {}).forEach(([key, m]) =>
-        members.push({ code, key, team: t.teamName, ...m })));
+      Object.values(s.val() || {}).forEach(t => {
+        Object.entries(t.members || {}).forEach(([key, m]) => {
+          members.push({ code: key, key, team: t.teamName, ...m });
+        });
+      });
       renderMembers();
-    }, () => {}));
-    if (role === "owner") unsubs.push(onValue(ref(db, "admins"), s => {
-      admins = Object.entries(s.val() || {}).map(([uid, a]) => ({ uid, ...a })); renderAdmins();
     }));
+
+    if (role === "owner") {
+      unsubs.push(onValue(ref(db, "admins"), s => {
+        admins = Object.entries(s.val() || {}).map(([uid, a]) => ({ uid, ...a }));
+        renderAdmins();
+      }));
+    }
   }
 
   function applyPerms() {
@@ -204,116 +235,158 @@
     $("sec_members").classList.toggle("hidden", !can("viewMembers"));
     $("exportCsv").classList.toggle("hidden", !can("exportCsv"));
     $("noPerm").classList.toggle("hidden", role === "owner" || can("postUpdate") || can("viewMembers") || can("deleteUpdate"));
-    renderNews(); renderMembers();
+    renderNews();
+    renderMembers();
   }
 
-  // ---------- ওনার: পারমিশন ও অ্যাডমিন ----------
   $("savePerms").onclick = async () => {
     if (role !== "owner") return;
     try {
       await set(ref(db, "admin_permissions"), {
-        postUpdate:$("perm_postUpdate").checked, deleteUpdate:$("perm_deleteUpdate").checked,
-        viewMembers:$("perm_viewMembers").checked, removeMember:$("perm_removeMember").checked, exportCsv:$("perm_exportCsv").checked });
-      say($("permMsg"), "পারমিশন সেভ হয়েছে।", true);
-    } catch { say($("permMsg"), "সেভ করা যায়নি।", false); }
-    setTimeout(() => $("permMsg").textContent = "", 3000);
+        postUpdate: $("perm_postUpdate").checked,
+        deleteUpdate: $("perm_deleteUpdate").checked,
+        viewMembers: $("perm_viewMembers").checked,
+        removeMember: $("perm_removeMember").checked,
+        exportCsv: $("perm_exportCsv").checked
+      });
+      say($("permMsg"), "পারমিশন সেভ হয়েছে", true);
+      setTimeout(() => ($("permMsg").textContent = ""), 3000);
+    } catch {
+      say($("permMsg"), "সেভ করা যায়নি", false);
+    }
   };
 
   $("adminForm").addEventListener("submit", async e => {
     e.preventDefault();
     if (role !== "owner") return;
     const email = $("ad_email").value.trim().toLowerCase(), pw = $("ad_pw").value;
-    if (!emailOk(email)) return say($("adMsg"), "সঠিক ইমেইল দিন।", false);
-    if (email === OWNER_EMAIL) return say($("adMsg"), "এটা ওনারের ইমেইল।", false);
-    if (pw.length < 8) return say($("adMsg"), "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।", false);
+    if (!emailOk(email)) return say($("adMsg"), "সঠিক ইমেইল দিন", false);
+    if (email === OWNER_EMAIL) return say($("adMsg"), "এটা ওনারের ইমেইল", false);
+    if (pw.length < 8) return say($("adMsg"), "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে", false);
     $("adBtn").disabled = true;
     try {
-      // আলাদা অ্যাপ ব্যবহার করা হয়, যাতে ওনারের লগইন না কাটে
-      const sec = initializeApp(firebaseConfig, "sec" + Date.now());
-      const secAuth = getAuth(sec);
-      const cred = await createUserWithEmailAndPassword(secAuth, email, pw);
+      const cred = await createUserWithEmailAndPassword(auth, email, pw);
       await set(ref(db, "admins/" + cred.user.uid), { email, createdAt: new Date().toISOString() });
-      await signOut(secAuth);
-      e.target.reset(); say($("adMsg"), "অ্যাডমিন তৈরি হয়েছে। ইমেইল-পাসওয়ার্ড তাকে দিন।", true);
+      e.target.reset();
+      say($("adMsg"), "অ্যাডমিন তৈরি হয়েছে। ইমেইল-পাসওয়ার্ড তাকে দিন。", true);
     } catch (err) {
-      say($("adMsg"), err.code === "auth/email-already-in-use" ? "এই ইমেইল আগেই আছে।" : "তৈরি করা যায়নি: " + (err.code || err.message), false);
+      say($("adMsg"), err.code === "auth/email-already-in-use" ? "এই ইমেইল আগেই আছে" : "তৈরি করা যায়নি: " + (err.code || ""), false);
     }
     $("adBtn").disabled = false;
   });
 
   function renderAdmins() {
-    const box = $("adminList"); box.innerHTML = "";
-    if (!admins.length) { box.innerHTML = '<p class="sub">এখনো কোনো অ্যাডমিন নেই।</p>'; return; }
+    const box = $("adminList");
+    box.innerHTML = "";
+    if (!admins.length) {
+      box.innerHTML = '<p class="sub">এখনো কোনো অ্যাডমিন নেই。</p>';
+      return;
+    }
     admins.forEach(a => {
-      const d = document.createElement("div"); d.className = "row between";
+      const d = document.createElement("div");
+      d.className = "row between";
       d.style.cssText = "padding:8px 0; border-bottom:1px solid var(--line);";
-      const s = document.createElement("span"); s.textContent = a.email;
-      const b = document.createElement("button"); b.className = "danger"; b.textContent = "অ্যাক্সেস বাতিল";
-      b.onclick = async () => { if (confirm(a.email + " এর অ্যাক্সেস বাতিল করবেন?")) await remove(ref(db, "admins/" + a.uid)); };
-      d.append(s, b); box.appendChild(d);
+      const s = document.createElement("span");
+      s.textContent = a.email;
+      const b = document.createElement("button");
+      b.className = "danger";
+      b.textContent = "অ্যাক্সেস বাতিল";
+      b.onclick = async () => {
+        if (confirm(a.email + " এর অ্যাক্সেস বাতিল করবেন?")) await remove(ref(db, "admins/" + a.uid));
+      };
+      d.append(s, b);
+      box.appendChild(d);
     });
   }
 
-  // ---------- আপডেট ----------
   $("newsForm").addEventListener("submit", async e => {
     e.preventDefault();
     if (!can("postUpdate")) return;
     const title = $("n_title").value.trim(), body = $("n_body").value.trim();
-    if (!title || !body) return say($("nMsg"), "শিরোনাম ও বিস্তারিত দিন।", false);
+    if (!title || !body) return say($("nMsg"), "শিরোনাম ও বিস্তারিত দিন", false);
     try {
-      await set(push(ref(db, "news")), { title, body, createdAt: new Date().toISOString(), by: role });
-      e.target.reset(); say($("nMsg"), "আপডেট পোস্ট হয়েছে।", true);
-    } catch { say($("nMsg"), "পোস্ট করা যায়নি। অনুমতি চেক করুন।", false); }
-    setTimeout(() => $("nMsg").textContent = "", 3000);
+      await push(ref(db, "news"), { title, body, createdAt: new Date().toISOString(), by: role });
+      e.target.reset();
+      say($("nMsg"), "আপডেট পোস্ট হয়েছে", true);
+      setTimeout(() => ($("nMsg").textContent = ""), 3000);
+    } catch {
+      say($("nMsg"), "পোস্ট করা যায়নি। অনুমতি চেক করুন。", false);
+    }
   });
 
   function renderNews() {
-    const box = $("newsList"); box.innerHTML = "";
-    if (!news.length) { box.innerHTML = '<p class="sub">এখনো কোনো আপডেট নেই।</p>'; return; }
+    const box = $("newsList");
+    box.innerHTML = "";
+    if (!news.length) {
+      box.innerHTML = '<p class="sub">এখনো কোনো আপডেট নেই。</p>';
+      return;
+    }
     news.forEach(n => {
-      const el = document.createElement("div"); el.className = "item";
-      const l = document.createElement("div");
-      const h = document.createElement("strong"); h.textContent = n.title;
-      const p = document.createElement("p"); p.textContent = n.body;
-      const t = document.createElement("div"); t.className = "sub"; t.textContent = new Date(n.createdAt).toLocaleString("bn-BD");
-      l.append(h, p, t); el.appendChild(l);
+      const el = document.createElement("div");
+      el.className = "item";
+      const d = document.createElement("div");
+      const st = document.createElement("strong");
+      st.textContent = n.title;
+      const p = document.createElement("p");
+      p.textContent = n.body;
+      const t = document.createElement("div");
+      t.className = "sub";
+      t.textContent = new Date(n.createdAt).toLocaleString();
+      d.append(st, p, t);
+      el.appendChild(d);
       if (can("deleteUpdate")) {
-        const b = document.createElement("button"); b.className = "danger"; b.textContent = "মুছুন";
-        b.onclick = async () => { if (confirm("আপডেটটি মুছবেন?")) try { await remove(ref(db, "news/" + n.key)); } catch { alert("মুছতে পারিনি।"); } };
+        const b = document.createElement("button");
+        b.className = "danger";
+        b.textContent = "মুছুন";
+        b.onclick = async () => {
+          if (confirm("আপডেটটি মুছবেন?")) try { await remove(ref(db, "news/" + n.key)); } catch {}
+        };
         el.appendChild(b);
       }
       box.appendChild(el);
     });
   }
 
-  // ---------- প্লেয়ার ----------
   function renderMembers() {
-    const body = $("mRows"); body.innerHTML = "";
+    const body = $("mRows");
+    body.innerHTML = "";
     $("mCount").textContent = "(" + members.length + " জন)";
-    if (!members.length) { body.innerHTML = '<tr><td colspan="9" class="sub">এখনো কেউ জয়েন করেনি।</td></tr>'; return; }
-    members.forEach(m => {
+    if (!members.length) {
+      body.innerHTML = '<tr><td colspan="9" class="sub">এখনো কেউ জয়েন করেনি।</td></tr>';
+      return;
+    }
+    members.forEach((m, i) => {
       const tr = document.createElement("tr");
-      [m.team, m.name, m.number ? "#" + m.number : "", m.ign, m.uid, m.phone, m.email, m.role].forEach(v => {
-        const td = document.createElement("td"); td.textContent = v || ""; tr.appendChild(td); });
+      [i + 1, m.name, m.team, m.ign, m.uid, m.phone, m.email, m.role].forEach(v => {
+        const td = document.createElement("td");
+        td.textContent = v || "";
+        tr.appendChild(td);
+      });
       const td = document.createElement("td");
       if (can("removeMember") && !m.isManager) {
-        const b = document.createElement("button"); b.className = "danger"; b.textContent = "বাদ দিন";
-        b.onclick = async () => { if (confirm((m.ign || m.name) + " কে বাদ দেবেন?")) await remove(ref(db, "teams/" + m.code + "/members/" + m.key)); };
+        const b = document.createElement("button");
+        b.className = "danger";
+        b.textContent = "বাদ দিন";
+        b.onclick = async () => {
+          if (confirm((m.ign || m.name) + " কে বাদ দেবেন?")) await remove(ref(db, "teams/" + m.code + "/members/" + m.key));
+        };
         td.appendChild(b);
       }
-      tr.appendChild(td); body.appendChild(tr);
+      tr.appendChild(td);
+      body.appendChild(tr);
     });
   }
 
   $("exportCsv").onclick = () => {
-    if (!can("exportCsv")) return;
-    const rows = [["টিম","নাম","জার্সি","ইন-গেম","UID","ফোন","ইমেইল","রোল","এলাকা"]];
-    members.forEach(m => rows.push([m.team, m.name, m.number, m.ign, m.uid, m.phone, m.email, m.role, m.city]));
-    const csv = "\ufeff" + rows.map(r => r.map(c => '"' + String(c ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
+    if (!can("exportCsv") || !members.length) return;
+    const rows = [["নং","নাম","টিম","ইন-গেম","UID","ফোন","ইমেইল","রোল","অবস্থা"]];
+    members.forEach((m, i) => rows.push([i + 1, m.name, m.team, m.ign, m.uid, m.phone, m.email, m.role, ""]));
+    const csv = rows.map(r => r.map(c => '"' + String(c ?? "").replace(/"/g, '""') + '"').join(",")).join("\n");
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
-    a.download = "players.csv"; a.click();
+    a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "players.csv";
+    a.click();
   };
 </script>
 </body>
-  </html>
+</html>
