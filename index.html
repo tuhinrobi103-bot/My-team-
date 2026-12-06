@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ফ্রি ফায়ার টিম ম্যানেজমেন্ট</title>
+<style>
+  :root {
+    --bg: #14110f; --panel: #1e1a17; --line: #3a322c;
+    --text: #f1ebe4; --muted: #a39a90; --fire: #ff6a1a;
+    --ok: #4cc38a; --err: #ff5c5c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; display: grid; gap: 40px; }
+  h1 { font-size: 2rem; margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; margin-bottom: 16px; }
+  .sub { color: var(--muted); }
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 6px; }
+  form { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-size: .95rem; }
+  input, select {
+    background: var(--bg); border: 1px solid var(--line); color: var(--text);
+    padding: 10px 12px; font: inherit; border-radius: 4px;
+  }
+  button {
+    background: var(--fire); color: #1a0e05; border: 0; padding: 12px;
+    font: inherit; font-weight: 700; cursor: pointer; border-radius: 4px; width: 100%;
+  }
+  button:hover { filter: brightness(1.1); }
+  button.danger { background: transparent; color: var(--err); border: 1px solid var(--err); padding: 6px 12px; width: auto; }
+  .msg { min-height: 1.4em; font-size: .95rem; }
+  .msg.ok { color: var(--ok); } .msg.err { color: var(--err); }
+  .code-box {
+    background: var(--bg); border: 2px dashed var(--fire); padding: 16px;
+    text-align: center; margin: 16px 0; border-radius: 6px;
+  }
+  .code-display { font-size: 1.8rem; font-weight: 700; color: var(--fire); letter-spacing: 2px; }
+  .table-scroll { overflow-x: auto; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; min-width: 500px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); font-size: .92rem; }
+  th { color: var(--muted); }
+  .hidden { display: none !important; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: .75rem; font-weight: 700; }
+  .badge.manager { background: var(--fire); color: #1a0e05; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>টিম ম্যানেজমেন্ট সিস্টেম</h1>
+    <p class="sub">নতুন টিম তৈরি করুন অথবা কোড ব্যবহার করে টিমে জয়েন করুন।</p>
+  </header>
+
+  <!-- সেকশন ১: টিম তৈরি -->
+  <section id="sec_createTeam" class="panel">
+    <h2>নতুন টিম তৈরি করুন</h2>
+    <form id="form_createTeam">
+      <label>টিমের নাম
+        <input id="c_teamName" required>
+      </label>
+      <label>আপনার ইন-গেম নেম (ম্যানেজার)
+        <input id="c_managerName" required>
+      </label>
+      <button type="submit">টিম তৈরি করুন</button>
+    </form>
+    <div id="createdTeamBox" class="code-box hidden">
+      <p class="sub">আপনার টিম কোড (এটি বন্ধুদের দিন):</p>
+      <div id="generatedCode" class="code-display"></div>
+    </div>
+  </section>
+
+  <!-- সেকশন ২: টিম জয়েনিং -->
+  <section id="sec_joinTeam" class="panel">
+    <h2>টিমে জয়েন করুন</h2>
+    <form id="form_joinTeam">
+      <label>টিম কোড দিন
+        <input id="j_teamCode" required placeholder="উদাহরণ: ABC123">
+      </label>
+      <label>আপনার ইন-গেম নেম
+        <input id="j_playerName" required>
+      </label>
+      <button type="submit">জয়েন করুন</button>
+      <p class="msg" id="joinMsg" role="status"></p>
+    </form>
+  </section>
+
+  <!-- সেকশন ৩: টিম ড্যাশবোর্ড (জয়েন করার পর দৃশ্যমান) -->
+  <section id="sec_teamDashboard" class="panel hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <h2 id="d_teamName"></h2>
+        <p class="sub">কোড: <span id="d_teamCode" style="color:var(--fire); font-weight:700;"></span></p>
+      </div>
+      <button class="danger" id="leaveTeamBtn">টিম ছাড়ুন</button>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>সদস্য</th><th>রোল</th><th></th></tr>
+        </thead>
+        <tbody id="memberRows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDskk0gK4ueqH8cP3EmfIWotQvbvOqemHg",
+    authDomain: "my-team-c6421.firebaseapp.com",
+    databaseURL: "https://my-team-c6421-default-rtdb.firebaseio.com",
+    projectId: "my-team-c6421",
+    storageBucket: "my-team-c6421.firebasestorage.app",
+    messagingSenderId: "154855617075",
+    appId: "1:154855617075:web:8aa14b0dc0d116b9cae946",
+    measurementId: "G-ZCWVTW0M2L"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const $ = (id) => document.getElementById(id);
+
+  let activeTeamCode = localStorage.getItem("ff_team_code");
+  let activePlayerKey = localStorage.getItem("ff_player_key");
+  let currentTeamData = null;
+
+  // টিম তৈরি
+  $("form_createTeam").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const teamName = $("c_teamName").value.trim();
+    const managerName = $("c_managerName").value.trim();
+    const teamCode = "TM" + Math.floor(1000 + Math.random() * 9000);
+
+    const newTeamRef = ref(db, "teams/" + teamCode);
+    const playerData = { name: managerName, isManager: true, joinedAt: new Date().toISOString() };
+    const newMemberRef = push(ref(db, "teams/" + teamCode + "/members"), playerData);
+
+    await set(newTeamRef, {
+      teamName: teamName,
+      managerName: managerName,
+      createdAt: new Date().toISOString()
+    });
+
+    localStorage.setItem("ff_team_code", teamCode);
+    localStorage.setItem("ff_player_key", newMemberRef.key);
+    activeTeamCode = teamCode;
+    activePlayerKey = newMemberRef.key;
+
+    $("generatedCode").textContent = teamCode;
+    $("createdTeamBox").classList.remove("hidden");
+    setupTeamListener();
+  });
+
+  // টিমে জয়েন
+  $("form_joinTeam").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const teamCode = $("j_teamCode").value.trim().toUpperCase();
+    const playerName = $("j_playerName").value.trim();
+    const msg = $("joinMsg");
+
+    onValue(ref(db, "teams/" + teamCode), async (snap) => {
+      if (!snap.exists()) {
+        msg.textContent = "এই কোডের কোনো টিম নেই।";
+        msg.className = "msg err";
+        return;
+      }
+      const newMemberRef = push(ref(db, "teams/" + teamCode + "/members"), {
+        name: playerName, isManager: false, joinedAt: new Date().toISOString()
+      });
+
+      localStorage.setItem("ff_team_code", teamCode);
+      localStorage.setItem("ff_player_key", newMemberRef.key);
+      activeTeamCode = teamCode;
+      activePlayerKey = newMemberRef.key;
+
+      e.target.reset();
+      setupTeamListener();
+    }, { onlyOnce: true });
+  });
+
+  // টিম ডাটা এবং মেম্বার লিসেনার
+  function setupTeamListener() {
+    if (!activeTeamCode) return;
+    $("sec_createTeam").classList.add("hidden");
+    $("sec_joinTeam").classList.add("hidden");
+
+    onValue(ref(db, "teams/" + activeTeamCode), (snap) => {
+      if (!snap.exists() || !snap.child("members/" + activePlayerKey).exists()) {
+        handle kick or leave
+        localStorage.removeItem("ff_team_code");
+        localStorage.removeItem("ff_player_key");
+        location.reload();
+        return;
+      }
+      currentTeamData = snap.val();
+      renderDashboard();
+    });
+  }
+
+  function renderDashboard() {
+    $("sec_teamDashboard").classList.remove("hidden");
+    $("d_teamName").textContent = currentTeamData.teamName;
+    $("d_teamCode").textContent = activeTeamCode;
+
+    const tbody = $("memberRows");
+    tbody.innerHTML = "";
+
+    const isUserManager = currentTeamData.members[activePlayerKey]?.isManager;
+
+    Object.entries(currentTeamData.members || {}).forEach(([key, member]) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${member.name} ${member.isManager ? '<span class="badge manager">ম্যানেজার</span>' : ''}</td>
+        <td>${member.isManager ? 'টিম লিডার' : 'সদস্য'}</td>
+        <td style="text-align:right;"></td>
+      `;
+
+      if (isUserManager && !member.isManager) {
+        const kickBtn = document.createElement("button");
+        kickBtn.className = "danger";
+        kickBtn.textContent = "কিক করুন";
+        kickBtn.onclick = async () => {
+          if (confirm(member.name + " কে কি কিক করতে চান?")) {
+            await remove(ref(db, "teams/" + activeTeamCode + "/members/" + key));
+          }
+        };
+        tr.lastElementChild.appendChild(kickBtn);
+      }
+      tbody.appendChild(tr);
+    });
+  }
+
+  $("leaveTeamBtn").addEventListener("click", async () => {
+    if (!confirm("টিম ছেড়ে দিতে চান?")) return;
+    await remove(ref(db, "teams/" + activeTeamCode + "/members/" + activePlayerKey));
+    localStorage.removeItem("ff_team_code");
+    localStorage.removeItem("ff_player_key");
+    location.reload();
+  });
+
+  if (activeTeamCode && activePlayerKey) {
+    setupTeamListener();
+  }
+</script>
+</body>
+</html>
