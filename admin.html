@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ওনার ও অ্যাডমিন প্যানেল</title>
+<title>টিম ম্যানেজমেন্ট ও কন্ট্রোল প্যানেল</title>
 <style>
   :root {
     --bg: #14110f; --panel: #1e1a17; --line: #3a322c;
@@ -17,8 +17,8 @@
     line-height: 1.6;
   }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 2rem; margin-bottom: 4px; }
-  h2 { font-size: 1.3rem; margin: 32px 0 14px; }
+  h1 { font-size: 1.9rem; margin-bottom: 4px; }
+  h2 { font-size: 1.3rem; margin: 28px 0 14px; }
   .sub { color: var(--muted); }
   .badge {
     display: inline-block; padding: 2px 10px; border-radius: 4px;
@@ -26,7 +26,8 @@
   }
   .badge.owner { background: var(--owner); color: #1a0e05; }
   .badge.admin { background: var(--fire); color: #1a0e05; }
-  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 6px; }
+  .badge.user { background: var(--ok); color: #0b2217; }
+  .panel { background: var(--panel); border: 1px solid var(--line); padding: 20px; border-radius: 6px; margin-bottom: 16px; }
   form { display: grid; gap: 14px; }
   label { display: grid; gap: 6px; }
   input, textarea, select {
@@ -37,12 +38,16 @@
   button {
     background: var(--fire); color: #1a0e05; border: 0; padding: 10px 16px;
     font: inherit; font-weight: 700; cursor: pointer; border-radius: 4px;
+    transition: opacity 0.2s;
   }
+  button:hover { opacity: 0.9; }
   button.owner-btn { background: var(--owner); }
+  button.ok-btn { background: var(--ok); color: #0b2217; }
   button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
   button.danger { background: transparent; color: var(--err); border: 1px solid var(--err); padding: 4px 10px; }
+  button.tab-active { box-shadow: 0 0 0 2px #fff; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .msg { min-height: 1.4em; }
+  .msg { min-height: 1.4em; font-size: 0.95rem; }
   .msg.err { color: var(--err); } .msg.ok { color: var(--ok); }
   .perm-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
   .perm-item {
@@ -52,12 +57,13 @@
   .perm-item input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--owner); }
   .update-item {
     border-left: 4px solid var(--fire); background: var(--panel);
-    padding: 12px 14px; margin-bottom: 10px;
-    display: flex; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; margin-bottom: 12px; border-radius: 0 6px 6px 0;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
   }
-  .update-item p { white-space: pre-wrap; color: var(--muted); }
+  .update-item p { white-space: pre-wrap; color: var(--muted); margin-top: 4px; }
+  .update-meta { font-size: 0.8rem; color: var(--muted); margin-top: 6px; display: block; }
   .table-scroll { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
   th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--line); font-size: .92rem; vertical-align: top; }
   th { color: var(--muted); font-weight: 600; }
   .hidden { display: none !important; }
@@ -67,101 +73,164 @@
 
 <div class="wrap">
 
-  <!-- লগইন ফেইজ -->
-  <section id="login" class="panel" style="max-width:420px;margin:10vh auto 0;">
-    <h1>কন্ট্রোল প্যানেল লগইন</h1>
-    <p class="sub" style="margin-bottom:16px;">ওনার বা অ্যাডমিন হিসেবে লগইন করুন。</p>
+  <!-- লগইন / রেজিস্ট্রেশন ফেইজ -->
+  <section id="login" class="panel" style="max-width:440px;margin:8vh auto 0;">
+    <h1>টিম পোর্টাল লগইন</h1>
+    <p class="sub" style="margin-bottom:16px;">আপনার ভূমিকা নির্বাচন করে প্রবেশ করুন।</p>
     <form id="loginForm">
       <label>ভূমিকা (Role)
         <select id="roleSelect">
-          <option value="owner">ওনার (Owner)</option>
+          <option value="owner">ওনার / টিম ক্রিয়েটর (Owner)</option>
           <option value="admin">অ্যাডমিন (Admin)</option>
+          <option value="user">ইউজার / টিম মেম্বার (User)</option>
         </select>
       </label>
-      <label>পাসওয়ার্ড
-        <input type="password" id="pw" required autocomplete="current-password">
+      <label id="emailGroup" class="hidden">ইমেইল বা ইন-গেম নেম
+        <input type="text" id="userIdent" placeholder="আপনার ইমেইল বা নাম লিখুন">
       </label>
-      <button type="submit">লগইন করুন</button>
+      <label id="pwGroup">পাসওয়ার্ড
+        <input type="password" id="pw" autocomplete="current-password" placeholder="পাসওয়ার্ড দিন">
+      </label>
+      <button type="submit">প্রবেশ করুন</button>
       <p class="msg err" id="loginMsg" role="status"></p>
     </form>
   </section>
 
-  <!-- ড্যাশবোর্ড (ওনার ও অ্যাডমিন উভয়ের জন্য) -->
+  <!-- মূল ড্যাশবোর্ড -->
   <section id="dash" class="hidden">
-    <div class="row" style="justify-content:space-between;">
+    <div class="row" style="justify-content:space-between; border-bottom: 1px solid var(--line); padding-bottom: 16px;">
       <div>
-        <h1 id="dashTitle">ড্যাশবোর্ড <span id="roleBadge" class="badge"></span></h1>
+        <h1 id="dashTitle">টিম ড্যাশবোর্ড <span id="roleBadge" class="badge"></span></h1>
         <p class="sub" id="dashSub"></p>
       </div>
-      <button class="ghost" id="logout">লগআউট</button>
+      <button class="ghost" id="logout">লগআউট / অ্যাকাউন্ট পরিবর্তন</button>
     </div>
 
-    <!-- শুধু ওনার সেকশন: অ্যাডমিন পারমিশন কন্ট্রোল -->
-    <div id="ownerControls" class="hidden">
-      <h2>ওনার কন্ট্রোল: অ্যাডমিনকে অনুমতি দিন</h2>
-      <div class="panel">
-        <p class="sub" style="margin-bottom:14px;">অ্যাডমিন প্যানেলে কোন কোন ফিচার চালু থাকবে তা এখান থেকে নিয়ন্ত্রণ করুন:</p>
-        <div class="perm-grid">
-          <label class="perm-item"><input type="checkbox" id="perm_postUpdate"> আপডেট পোস্ট করা</label>
-          <label class="perm-item"><input type="checkbox" id="perm_deleteUpdate"> আপডেট মুছে ফেলা</label>
-          <label class="perm-item"><input type="checkbox" id="perm_viewMembers"> টিম সদস্য তালিকা দেখা</label>
-          <label class="perm-item"><input type="checkbox" id="perm_removeMember"> সদস্য বাদ দেওয়া</label>
-          <label class="perm-item"><input type="checkbox" id="perm_exportCsv"> CSV ডাউনলোড করা</label>
-        </div>
-        <div class="row" style="margin-top:16px;">
-          <button type="button" class="owner-btn" id="savePerms">পারমিশন সেভ করুন</button>
-          <span class="msg" id="permMsg"></span>
-        </div>
+    <!-- অবস্থা ১: টিম এখনো তৈরি না হলে এই বাটনগুলো দেখাবে -->
+    <div id="preTeamControls" class="panel" style="margin-top: 24px; text-align: center;">
+      <h2 style="margin-top: 0;">স্বাগতম! এখনো কোনো টিম তৈরি করা হয়নি</h2>
+      <p class="sub" style="margin-bottom: 18px;">শুরু করতে নিচের অপশনগুলো ব্যবহার করুন (টিম তৈরি হয়ে গেলে এই বাটনগুলো হাইড হয়ে যাবে):</p>
+      <div class="row" style="justify-content: center;">
+        <button type="button" id="btnShowCreateTeam" class="owner-btn">➕ টিম তৈরি করুন</button>
+        <button type="button" id="btnShowJoinTeam" class="ghost">🤝 টিমে জয়েন করুন</button>
       </div>
+
+      <!-- টিম তৈরি করার ফর্ম -->
+      <form id="createTeamForm" class="hidden" style="max-width: 460px; margin: 20px auto 0; text-align: left;">
+        <label>টিমের নাম
+          <input type="text" id="teamNameInput" required placeholder="যেমন: Team Alpha BD">
+        </label>
+        <label>টিম লিডার / ক্রিয়েটরের নাম
+          <input type="text" id="creatorNameInput" required placeholder="আপনার নাম">
+        </label>
+        <button type="submit" class="ok-btn">টিম নিশ্চিত ও তৈরি করুন</button>
+      </form>
+      <p id="preTeamMsg" class="msg" style="margin-top: 10px;"></p>
     </div>
 
-    <!-- আপডেট পোস্ট সেকশন -->
-    <div id="sec_postUpdate">
-      <h2>নতুন আপডেট পোস্ট করুন</h2>
+    <!-- অবস্থা ২: টিম তৈরি হয়ে গেলে কন্ডিশনাল নেভিগেশন বাটনগুলো দেখাবে -->
+    <div id="postTeamNav" class="row hidden" style="margin-top: 24px; margin-bottom: 20px;">
+      <!-- শুধু ক্রিয়েটর / ওনার / অনুমতিপ্রাপ্ত অ্যাডমিনের জন্য -->
+      <button type="button" id="btnDailyTeamUpdate" class="owner-btn hidden">📢 ডেইলি টিম আপডেট</button>
+      <!-- ক্রিয়েটর এবং ইউজার উভয়ের জন্য -->
+      <button type="button" id="btnTodaysUpdate" class="ok-btn">📰 আজকের আপডেট</button>
+      <!-- টিম মেম্বার ও অন্যান্য কন্ট্রোল (ওনার/অ্যাডমিনের জন্য) -->
+      <button type="button" id="btnManagePanel" class="ghost hidden">⚙️ টিম ও প্যানেল কন্ট্রোল</button>
+    </div>
+
+    <!-- সেকশন: আজকের আপডেট (সবার জন্য দৃশ্যমান - ডেইলি টিম আপডেট থেকে আসা সংবাদ) -->
+    <div id="sec_todaysUpdates" class="hidden">
+      <h2>📰 আজকের আপডেট (সর্বশেষ সংবাদ)</h2>
+      <div id="updateList"></div>
+    </div>
+
+    <!-- সেকশন: ডেইলি টিম আপডেট পোস্ট করা (শুধুমাত্র ক্রিয়েটর / ওনার / অনুমতিপ্রাপ্ত অ্যাডমিন) -->
+    <div id="sec_dailyUpdatePost" class="hidden">
+      <h2>📢 ডেইলি টিম আপডেট দিন</h2>
       <div class="panel">
+        <p class="sub" style="margin-bottom: 12px;">এখানে যে সংবাদ বা আপডেটটি দিবেন, তা সরাসরি সবার <strong>"আজকের আপডেট"</strong> সেকশনে দেখা যাবে।</p>
         <form id="updateForm">
-          <label>শিরোনাম
-            <input id="uTitle" required>
+          <label>আপডেটের শিরোনাম
+            <input id="uTitle" required placeholder="যেমন: আজ রাত ৯টায় স্ক্রিম ম্যাচ">
           </label>
-          <label>বিস্তারিত
-            <textarea id="uBody" rows="4" required></textarea>
+          <label>বিস্তারিত সংবাদ
+            <textarea id="uBody" rows="4" required placeholder="সকল সদস্যদের জন্য বিস্তারিত তথ্য লিখুন..."></textarea>
           </label>
           <div class="row">
-            <button type="submit">আপডেট পোস্ট করুন</button>
+            <button type="submit">আপডেট প্রকাশ করুন</button>
             <span class="msg" id="uMsg" role="status"></span>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- পোস্ট করা আপডেট তালিকা -->
-    <div id="sec_listUpdates">
-      <h2>পোস্ট করা আপডেট</h2>
-      <div id="updateList"></div>
+    <!-- সেকশন: ওনার ও অ্যাডমিন ম্যানেজমেন্ট প্যানেল -->
+    <div id="sec_management" class="hidden">
+      <!-- শুধু ওনার সেকশন: অ্যাডমিন পারমিশন কন্ট্রোল -->
+      <div id="ownerControls" class="hidden">
+        <h2>ওনার কন্ট্রোল: অ্যাডমিনকে অনুমতি দিন</h2>
+        <div class="panel">
+          <p class="sub" style="margin-bottom:14px;">অ্যাডমিন প্যানেলে কোন কোন ফিচার চালু থাকবে তা এখান থেকে নিয়ন্ত্রণ করুন:</p>
+          <div class="perm-grid">
+            <label class="perm-item"><input type="checkbox" id="perm_postUpdate"> ডেইলি টিম আপডেট দেওয়া</label>
+            <label class="perm-item"><input type="checkbox" id="perm_deleteUpdate"> আপডেট মুছে ফেলা</label>
+            <label class="perm-item"><input type="checkbox" id="perm_viewMembers"> টিম সদস্য তালিকা দেখা</label>
+            <label class="perm-item"><input type="checkbox" id="perm_removeMember"> সদস্য বাদ দেওয়া</label>
+            <label class="perm-item"><input type="checkbox" id="perm_exportCsv"> CSV ডাউনলোড করা</label>
+          </div>
+          <div class="row" style="margin-top:16px;">
+            <button type="button" class="owner-btn" id="savePerms">পারমিশন সেভ করুন</button>
+            <span class="msg" id="permMsg"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- টিম সদস্য তালিকা (জার্সি নাম্বার অপশন বাদ দেওয়া হয়েছে) -->
+      <div id="sec_viewMembers">
+        <h2>টিম সদস্য তালিকা <span class="sub" id="memberCount"></span></h2>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="ghost" id="exportCsv">CSV ডাউনলোড</button>
+        </div>
+        <div class="panel table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>নাম</th>
+                <th>ফ্রি ফায়ার আইডি</th>
+                <th>ইন-গেম নেম</th>
+                <th>ফোন</th>
+                <th>ইমেইল</th>
+                <th>ঠিকানা</th>
+                <th>রোল</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="memberRows"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
-    <!-- টিম সদস্য তালিকা -->
-    <div id="sec_viewMembers">
-      <h2>টিম সদস্য <span class="sub" id="memberCount"></span></h2>
-      <div class="row" style="margin-bottom:12px;">
-        <button class="ghost" id="exportCsv">CSV ডাউনলোড</button>
-      </div>
-      <div class="panel table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>নাম</th><th>ফ্রি ফায়ার আইডি</th><th>ইন-গেম নেম</th>
-              <th>ফোন</th><th>ইমেইল</th><th>ঠিকানা</th><th>রোল</th><th></th>
-            </tr>
-          </thead>
-          <tbody id="memberRows"></tbody>
-        </table>
-      </div>
+    <!-- সাধারণ ইউজারদের জন্য টিমে জয়েন ফর্ম (যদি টিম তৈরি হয়ে থাকে এবং ইউজার জয়েন করতে চায়) -->
+    <div id="sec_userJoinBox" class="panel hidden" style="margin-top: 24px;">
+      <h2 style="margin-top: 0;">টিমে মেম্বার হিসেবে তথ্য যুক্ত করুন</h2>
+      <form id="joinMemberForm">
+        <div class="perm-grid">
+          <label>পূর্ণ নাম <input type="text" id="m_name" required></label>
+          <label>ফ্রি ফায়ার UID <input type="text" id="m_uid" required></label>
+          <label>ইন-গেম নেম (IGN) <input type="text" id="m_ign" required></label>
+          <label>ফোন নাম্বার <input type="text" id="m_phone" required></label>
+          <label>ইমেইল <input type="email" id="m_email" required></label>
+          <label>ঠিকানা <input type="text" id="m_address" required></label>
+          <label>গেম রোল (যেমন: Rusher, Sniper) <input type="text" id="m_role" required></label>
+        </div>
+        <div class="row">
+          <button type="submit" class="ok-btn">তথ্য জমা দিন</button>
+          <span class="msg" id="joinMsg"></span>
+        </div>
+      </form>
     </div>
 
-    <p class="sub hidden" id="noPermMsg" style="margin-top:32px; text-align:center;">
-      ওনার এখনো আপনাকে কোনো ফিচারের অনুমতি দেননি।
-    </p>
   </section>
 </div>
 
@@ -189,6 +258,10 @@
   const $ = (id) => document.getElementById(id);
 
   let currentRole = sessionStorage.getItem("ff_role") || "";
+  let teamCreated = false;
+  let teamInfo = null;
+  let activeTab = "todaysUpdates";
+
   let permissions = {
     postUpdate: true,
     deleteUpdate: false,
@@ -199,35 +272,163 @@
   let updatesCache = [];
   let membersCache = [];
 
-  function applyRoleAndPermissions() {
+  // লগইন ফর্মে রোল পরিবর্তনের সাথে ইনপুট ফিল্ড পরিবর্তন
+  $("roleSelect").addEventListener("change", () => {
+    const val = $("roleSelect").value;
+    if (val === "user") {
+      $("pwGroup").classList.add("hidden");
+      $("emailGroup").classList.remove("hidden");
+    } else {
+      $("pwGroup").classList.remove("hidden");
+      $("emailGroup").classList.add("hidden");
+    }
+  });
+
+  // মূল UI এবং কন্ডিশনাল বাটন নিয়ন্ত্রণ
+  function updateUI() {
     if (!currentRole) return;
     $("login").classList.add("hidden");
     $("dash").classList.remove("hidden");
 
     const isOwner = currentRole === "owner";
-    $("roleBadge").textContent = isOwner ? "OWNER" : "ADMIN";
-    $("roleBadge").className = "badge " + (isOwner ? "owner" : "admin");
-    $("dashSub").textContent = isOwner
-      ? "আপনি ওনার। সম্পূর্ণ নিয়ন্ত্রণ ও অ্যাডমিন পারমিশন আপনার হাতে।"
-      : "আপনি অ্যাডমিন। ওনারের দেওয়া অনুমতি অনুযায়ী কাজ করতে পারবেন।";
+    const isAdmin = currentRole === "admin";
+    const isUser = currentRole === "user";
 
+    // ব্যাজ এবং সাবটাইটেল সেট করা
+    if (isOwner) {
+      $("roleBadge").textContent = "CREATOR / OWNER";
+      $("roleBadge").className = "badge owner";
+      $("dashSub").textContent = teamCreated
+        ? `টিম: ${teamInfo.name} | আপনি টিম ক্রিয়েটর (ডেইলি টিম আপডেট ও আজকের আপডেট উভয়ই ব্যবহার করতে পারবেন)।`
+        : "আপনি ওনার। প্রথমে একটি টিম তৈরি করুন।";
+    } else if (isAdmin) {
+      $("roleBadge").textContent = "ADMIN";
+      $("roleBadge").className = "badge admin";
+      $("dashSub").textContent = "আপনি অ্যাডমিন। ওনারের দেওয়া অনুমতি অনুযায়ী কাজ করতে পারবেন।";
+    } else {
+      $("roleBadge").textContent = "USER";
+      $("roleBadge").className = "badge user";
+      $("dashSub").textContent = teamCreated
+        ? `টিম: ${teamInfo.name} | আপনি টিমের সদস্য হিসেবে 'আজকের আপডেট' দেখতে পাবেন।`
+        : "টিম ক্রিয়েটর এখনো টিম তৈরি করেননি।";
+    }
+
+    // কন্ডিশন ১: টিম তৈরি হয়েছে কি না তার ওপর ভিত্তি করে বাটন হাইড/শো
+    if (!teamCreated) {
+      $("preTeamControls").classList.remove("hidden");
+      $("postTeamNav").classList.add("hidden");
+      $("sec_todaysUpdates").classList.add("hidden");
+      $("sec_dailyUpdatePost").classList.add("hidden");
+      $("sec_management").classList.add("hidden");
+      $("sec_userJoinBox").classList.add("hidden");
+
+      // শুধু ওনার/ক্রিয়েটর টিম তৈরি করার বাটন দেখবে
+      $("btnShowCreateTeam").classList.toggle("hidden", !isOwner);
+      return;
+    }
+
+    // টিম তৈরি হয়ে গেলে আগের বাটনগুলো হাইড হয়ে যাবে
+    $("preTeamControls").classList.add("hidden");
+    $("postTeamNav").classList.remove("hidden");
+
+    // কন্ডিশন ২: ক্রিয়েটর দুটি বাটনই পাবে ("ডেইলি টিম আপডেট" এবং "আজকের আপডেট"), ইউজার শুধু "আজকের আপডেট" পাবে
+    const canPostDaily = isOwner || (isAdmin && permissions.postUpdate);
+    $("btnDailyTeamUpdate").classList.toggle("hidden", !canPostDaily);
+    $("btnTodaysUpdate").classList.remove("hidden");
+    $("btnManagePanel").classList.toggle("hidden", isUser);
+
+    // ইউজারদের জন্য মেম্বার রেজিস্ট্রেশন বক্স
+    $("sec_userJoinBox").classList.toggle("hidden", !isUser);
+
+    // ট্যাব অনুযায়ী সেকশন দেখানো
+    $("sec_todaysUpdates").classList.toggle("hidden", activeTab !== "todaysUpdates");
+    $("sec_dailyUpdatePost").classList.toggle("hidden", activeTab !== "dailyUpdate" || !canPostDaily);
+    $("sec_management").classList.toggle("hidden", activeTab !== "management" || isUser);
+
+    // ওনার ও অ্যাডমিন পারমিশন কন্ট্রোল
     $("ownerControls").classList.toggle("hidden", !isOwner);
-
-    const canPost = isOwner || permissions.postUpdate;
-    const canViewMembers = isOwner || permissions.viewMembers;
-    const canExport = isOwner || permissions.exportCsv;
-
-    $("sec_postUpdate").classList.toggle("hidden", !canPost);
+    const canViewMembers = isOwner || (isAdmin && permissions.viewMembers);
+    const canExport = isOwner || (isAdmin && permissions.exportCsv);
     $("sec_viewMembers").classList.toggle("hidden", !canViewMembers);
     $("exportCsv").classList.toggle("hidden", !canExport);
-
-    const anyAllowed = isOwner || canPost || permissions.deleteUpdate || canViewMembers;
-    $("noPermMsg").classList.toggle("hidden", anyAllowed);
 
     renderUpdates();
     renderMembers();
   }
 
+  // বাটন নেভিগেশন ইভেন্ট
+  $("btnDailyTeamUpdate").addEventListener("click", () => {
+    activeTab = "dailyUpdate";
+    updateUI();
+  });
+
+  $("btnTodaysUpdate").addEventListener("click", () => {
+    activeTab = "todaysUpdates";
+    updateUI();
+  });
+
+  $("btnManagePanel").addEventListener("click", () => {
+    activeTab = "management";
+    updateUI();
+  });
+
+  // টিম তৈরি ফর্ম টগল
+  $("btnShowCreateTeam").addEventListener("click", () => {
+    $("createTeamForm").classList.remove("hidden");
+    $("preTeamMsg").textContent = "";
+  });
+
+  $("btnShowJoinTeam").addEventListener("click", () => {
+    $("preTeamMsg").textContent = "টিম ক্রিয়েটর এখনো টিম তৈরি করেননি। টিম তৈরি হলে আপনি জয়েন করতে পারবেন।";
+    $("preTeamMsg").className = "msg err";
+  });
+
+  // টিম তৈরি সাবমিট (Firebase-এ সেভ হবে এবং আগের বাটন হাইড হয়ে নতুন বাটন আসবে)
+  $("createTeamForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (currentRole !== "owner") return;
+    const name = $("teamNameInput").value.trim();
+    const creator = $("creatorNameInput").value.trim();
+    await set(ref(db, "team_info"), {
+      created: true,
+      name,
+      creator,
+      createdAt: new Date().toISOString()
+    });
+    activeTab = "dailyUpdate";
+  });
+
+  // ইউজার মেম্বার তথ্য জমা দেওয়া (জার্সি নাম্বার ছাড়া)
+  $("joinMemberForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    await push(ref(db, "members"), {
+      fullName: $("m_name").value.trim(),
+      uid: $("m_uid").value.trim(),
+      ign: $("m_ign").value.trim(),
+      phone: $("m_phone").value.trim(),
+      email: $("m_email").value.trim(),
+      address: $("m_address").value.trim(),
+      role: $("m_role").value.trim()
+    });
+    e.target.reset();
+    $("joinMsg").textContent = "আপনার তথ্য টিমে যুক্ত হয়েছে!";
+    $("joinMsg").className = "msg ok";
+    setTimeout(() => ($("joinMsg").textContent = ""), 3000);
+  });
+
+  // Firebase লিসেনার: টিম স্ট্যাটাস
+  onValue(ref(db, "team_info"), (snap) => {
+    if (snap.exists() && snap.val().created) {
+      teamCreated = true;
+      teamInfo = snap.val();
+    } else {
+      teamCreated = false;
+      teamInfo = null;
+    }
+    updateUI();
+  });
+
+  // Firebase লিসেনার: অ্যাডমিন পারমিশন
   onValue(ref(db, "admin_permissions"), (snap) => {
     if (snap.exists()) {
       permissions = { ...permissions, ...snap.val() };
@@ -237,9 +438,10 @@
     $("perm_viewMembers").checked = !!permissions.viewMembers;
     $("perm_removeMember").checked = !!permissions.removeMember;
     $("perm_exportCsv").checked = !!permissions.exportCsv;
-    applyRoleAndPermissions();
+    updateUI();
   });
 
+  // Firebase লিসেনার: ডেইলি টিম আপডেট -> আজকের আপডেট
   onValue(ref(db, "updates"), (snap) => {
     const val = snap.val() || {};
     updatesCache = Object.entries(val).map(([key, item]) => ({ key, ...item }));
@@ -247,14 +449,16 @@
     renderUpdates();
   });
 
+  // Firebase লিসেনার: মেম্বার তালিকা
   onValue(ref(db, "members"), (snap) => {
     const val = snap.val() || {};
     membersCache = Object.entries(val).map(([key, item]) => ({ key, ...item }));
     renderMembers();
   });
 
-  if (currentRole) applyRoleAndPermissions();
+  if (currentRole) updateUI();
 
+  // লগইন হ্যান্ডলার
   $("loginForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const role = $("roleSelect").value;
@@ -263,21 +467,35 @@
     if (role === "owner" && pw === OWNER_PASSWORD) {
       currentRole = "owner";
       sessionStorage.setItem("ff_role", "owner");
-      applyRoleAndPermissions();
+      activeTab = "todaysUpdates";
+      updateUI();
     } else if (role === "admin" && pw === ADMIN_PASSWORD) {
       currentRole = "admin";
       sessionStorage.setItem("ff_role", "admin");
-      applyRoleAndPermissions();
+      activeTab = "todaysUpdates";
+      updateUI();
+    } else if (role === "user") {
+      const ident = $("userIdent").value.trim();
+      if (!ident) {
+        $("loginMsg").textContent = "অনুগ্রহ করে আপনার নাম বা ইমেইল দিন।";
+        return;
+      }
+      currentRole = "user";
+      sessionStorage.setItem("ff_role", "user");
+      activeTab = "todaysUpdates";
+      updateUI();
     } else {
       $("loginMsg").textContent = "ভূমিকা বা পাসওয়ার্ড ভুল হয়েছে।";
     }
   });
 
+  // লগআউট / অ্যাকাউন্ট পরিবর্তন
   $("logout").addEventListener("click", () => {
     sessionStorage.removeItem("ff_role");
     location.reload();
   });
 
+  // পারমিশন সেভ
   $("savePerms").addEventListener("click", async () => {
     if (currentRole !== "owner") return;
     const newPerms = {
@@ -293,37 +511,42 @@
     setTimeout(() => ($("permMsg").textContent = ""), 3000);
   });
 
+  // ডেইলি টিম আপডেট পোস্ট সাবমিট
   $("updateForm").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (currentRole !== "owner" && !permissions.postUpdate) return;
+    if (currentRole !== "owner" && !(currentRole === "admin" && permissions.postUpdate)) return;
     await push(ref(db, "updates"), {
       id: Date.now(),
       title: $("uTitle").value.trim(),
       body: $("uBody").value.trim(),
-      by: currentRole,
-      date: new Date().toISOString()
+      by: currentRole === "owner" ? "টিম ক্রিয়েটর (Owner)" : "অ্যাডমিন (Admin)",
+      date: new Date().toLocaleString("bn-BD")
     });
     e.target.reset();
-    $("uMsg").textContent = "আপডেট পোস্ট হয়েছে।";
+    $("uMsg").textContent = "আপডেট প্রকাশিত হয়েছে! এটি এখন 'আজকের আপডেট'-এ দেখা যাচ্ছে।";
     $("uMsg").className = "msg ok";
-    setTimeout(() => ($("uMsg").textContent = ""), 3000);
+    setTimeout(() => ($("uMsg").textContent = ""), 3500);
   });
 
+  // আজকের আপডেট রেন্ডার করা
   function renderUpdates() {
     const box = $("updateList");
     box.innerHTML = "";
     if (!updatesCache.length) {
-      box.innerHTML = '<p class="sub">এখনো কোনো আপডেট নেই።</p>';
+      box.innerHTML = '<div class="panel"><p class="sub">আজকের জন্য এখনো কোনো আপডেট প্রকাশ করা হয়নি।</p></div>';
       return;
     }
-    const canDelete = currentRole === "owner" || permissions.deleteUpdate;
+    const canDelete = currentRole === "owner" || (currentRole === "admin" && permissions.deleteUpdate);
     for (const u of updatesCache) {
       const el = document.createElement("div");
       el.className = "update-item";
       const left = document.createElement("div");
       const h = document.createElement("strong"); h.textContent = u.title;
       const p = document.createElement("p"); p.textContent = u.body;
-      left.append(h, p);
+      const meta = document.createElement("span");
+      meta.className = "update-meta";
+      meta.textContent = `প্রকাশক: ${u.by || "টিম ক্রিয়েটর"} • সময়: ${u.date || ""}`;
+      left.append(h, p, meta);
       el.appendChild(left);
 
       if (canDelete) {
@@ -339,15 +562,16 @@
     }
   }
 
+  // সদস্য তালিকা রেন্ডার করা (জার্সি নাম্বার ছাড়া)
   function renderMembers() {
     const body = $("memberRows");
     body.innerHTML = "";
     $("memberCount").textContent = "(" + membersCache.length + " জন)";
     if (!membersCache.length) {
-      body.innerHTML = '<tr><td colspan="8" class="sub">এখনো কেউ জয়েন করেনি።</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" class="sub">এখনো কোনো সদস্য জয়েন করেনি।</td></tr>';
       return;
     }
-    const canRemove = currentRole === "owner" || permissions.removeMember;
+    const canRemove = currentRole === "owner" || (currentRole === "admin" && permissions.removeMember);
     for (const m of membersCache) {
       const tr = document.createElement("tr");
       [m.fullName, m.uid, m.ign, m.phone, m.email, m.address, m.role].forEach((v) => {
@@ -368,8 +592,9 @@
     }
   }
 
+  // CSV এক্সপোর্ট (জার্সি নাম্বার ছাড়া)
   $("exportCsv").addEventListener("click", () => {
-    if (currentRole !== "owner" && !permissions.exportCsv) return;
+    if (currentRole !== "owner" && !(currentRole === "admin" && permissions.exportCsv)) return;
     const rows = [["নাম","UID","ইন-গেম নেম","ফোন","ইমেইল","ঠিকানা","রোল"]];
     membersCache.forEach((m) => rows.push([m.fullName, m.uid, m.ign, m.phone, m.email, m.address, m.role]));
     const csv = "\ufeff" + rows.map((r) => r.map((c) => '"' + String(c || "").replace(/"/g, '""') + '"').join(",")).join("\n");
@@ -380,4 +605,4 @@
   });
 </script>
 </body>
-</html
+</html>
